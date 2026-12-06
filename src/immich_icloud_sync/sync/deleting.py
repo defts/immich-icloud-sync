@@ -24,11 +24,11 @@ def plan_pass_deletions(
     rules: DeletionRules,
     *,
     read: Collection[Library],
-    complete: bool,
     names: Collection[str],
     now: Callable[[], datetime],
 ) -> DeletionPlan:
-    """The deletions of the libraries a pass read; `complete` when it read every account.
+    """The deletions of the libraries a pass read in full (§8.3); those of a library it could not
+    read, an account's session expired for instance, wait for a pass that does.
 
     A photo of an account no longer in the configuration, not in `names`, is kept: there is no
     key to trash it.
@@ -38,7 +38,6 @@ def plan_pass_deletions(
         state.all_imports(),
         rules=rules,
         now=now(),
-        complete=complete,
         trashed_recently=state.trashed_since(now() - BRAKE_PERIOD),
     )
     orphans = [t for t in plan.trash if t.owner not in names]

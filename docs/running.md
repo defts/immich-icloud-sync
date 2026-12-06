@@ -66,8 +66,8 @@ it; the next pass finishes what it left. `SIGUSR1` asks for a pass now.
    owner to unlock in Immich.
 5. Takes out of the trash the photos taken out of Recently Deleted after their files were trashed.
 6. Publishes the new Shared Library photos to the target.
-7. With deletions on, once every library is read, trashes the photos deleted in Photos, under the
-   guards of [the configuration](configuration.md#deletions).
+7. With deletions on, trashes the photos deleted in Photos in the libraries the pass read in full,
+   under the guards of [the configuration](configuration.md#deletions).
 8. Records the pass in the journal, and posts the webhooks it calls for.
 
 When more deletions than `brake` come in a day, they wait: `status`, the API and the

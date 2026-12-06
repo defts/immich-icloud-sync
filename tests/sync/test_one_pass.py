@@ -532,16 +532,16 @@ def test_a_photo_shown_again_before_it_was_trashed_is_no_longer_to_trash(one_pas
     assert one_pass.immich.trashed == set()
 
 
-def test_nothing_is_trashed_while_an_account_cannot_be_read(one_pass: Pass) -> None:
+def test_deletions_go_on_in_the_libraries_read_while_another_waits(one_pass: Pass) -> None:
+    """Design §8.3: only the deletions of a library the pass could not read wait."""
     alice = deleted_after_import(one_pass, photo(1))
+    one_pass.state.start_import(photo(2, library=BOB).key, owner="bob")
+    one_pass.state.note_deletions(BOB, ["R0002"], at=NOW)  # seen before his session expired
 
-    [deleting, _] = one_pass.run({"alice": alice}, DELETING, configured=("bob",))
+    one_pass.run({"alice": alice}, DELETING, configured=("bob",))
 
-    assert one_pass.immich.trashed == set()
-    assert [kept.reason for kept in deleting.libraries[0].kept] == [
-        "an account could not be read in this pass"
-    ]
-    assert len(one_pass.state.pending_deletions()) == 1
+    assert one_pass.immich.trashed == {"asset-IMG_0001.HEIC"}
+    assert [d.key for d in one_pass.state.pending_deletions()] == [photo(2, library=BOB).key]
 
 
 def test_deletions_beyond_the_brake_wait_and_say_so(one_pass: Pass) -> None:

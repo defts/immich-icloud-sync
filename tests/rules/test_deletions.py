@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from immich_icloud_sync.icloud.model import Library, PhotoKey, Role
@@ -37,7 +38,6 @@ def plan(
     deletions: list[PendingDeletion],
     known: dict[PhotoKey, ImportState],
     *,
-    complete: bool = True,
     trashed_recently: int = 0,
 ) -> DeletionPlan:
     return plan_deletions(
@@ -45,7 +45,6 @@ def plan(
         known,
         rules=RULES,
         now=NOW,
-        complete=complete,
         trashed_recently=trashed_recently,
     )
 
@@ -54,14 +53,6 @@ def test_a_photo_deleted_in_photos_goes_to_the_trash_with_its_files() -> None:
     result = plan(pending(key(1)), {key(1): imported(1), key(2): imported(2)})
 
     assert result == DeletionPlan(trash=(Trash(key(1), "alice", ("o1", "e1")),))
-
-
-def test_an_incomplete_read_removes_nothing() -> None:
-    """Design §8.3."""
-    result = plan(pending(key(1)), {key(1): imported(1)}, complete=False)
-
-    assert result.trash == ()
-    assert result.kept == (Kept(key(1), "an account could not be read in this pass"),)
 
 
 def test_a_photo_imported_before_the_window_is_kept_for_good() -> None:
@@ -167,7 +158,7 @@ def test_a_photo_to_trash_or_keep_is_told_by_its_file_and_date() -> None:
     state = imported(1, filename="IMG_0001.HEIC", taken_at=NOW)
 
     [trash] = plan(pending(key(1)), {key(1): state}).trash
-    [kept] = plan(pending(key(1)), {key(1): state}, complete=False).kept
+    [kept] = plan(pending(key(1)), {key(1): replace(state, locking=True)}).kept
 
     assert (
         (trash.filename, trash.taken_at) == (kept.filename, kept.taken_at) == ("IMG_0001.HEIC", NOW)

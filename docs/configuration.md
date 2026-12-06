@@ -84,9 +84,9 @@ no flag, no publication, no deletion. A Shared Library photo its person adds lat
 
 Deletions need the server's trash, keeping assets 30 days or more, as long as Photos keeps a
 deleted photo; the tool checks it at start. Nothing is ever deleted for good. A photo is trashed only
-when its own record says it was deleted, never because a read missed it, and never after a pass that
-could not read every account. A file another photo still uses stays, and so does a photo in the
-locked folder.
+when its own record says it was deleted, never because a read missed it, and only in a library the
+pass read in full: one whose account could not be read waits. A file another photo still uses
+stays, and so does a photo in the locked folder.
 
 ## `[shared_library]`
 

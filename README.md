@@ -87,7 +87,7 @@ Every command takes `--config`, or reads `$IMMICH_ICLOUD_SYNC_CONFIG`.
 - Nothing is ever written to iCloud: the iCloud side has no write method, and every request is
   checked to be a read.
 - Nothing is ever deleted for good from Immich: deletions, off by default, go to the trash, and
-  never follow from a read that missed a photo or could not read an account.
+  never follow from a read that missed a photo, nor touch a library that could not be read.
 - A hidden photo is never visible, at any point of its import.
 - Secrets come from files or environment variables, and never reach logs, the API or webhooks.
 

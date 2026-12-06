@@ -65,20 +65,16 @@ def plan_deletions(
     *,
     rules: DeletionRules,
     now: datetime,
-    complete: bool,
     trashed_recently: int,
 ) -> DeletionPlan:
-    """Plan the trashing of the photos deleted in Photos.
+    """Plan the trashing of the photos deleted in Photos, `pending` in libraries read in full.
 
     `known` is the import state of every photo, `trashed_recently` how many photos went to the
-    trash in the last day. Nothing is trashed after an incomplete read (§8.3). A photo imported
+    trash in the last day. A photo imported
     before the window, or in the locked folder, is kept for good; a deletion from a personal
     library waits, for a photo moved to the Shared Library to show up there; a file another photo
     still uses stays (§8.5). Beyond the brake, every deletion not accepted yet waits.
     """
-    if not complete:
-        why = "an account could not be read in this pass"
-        return DeletionPlan(kept=tuple(_keep(d.key, known[d.key], why) for d in pending))
     doomed = {deletion.key for deletion in pending}
     in_use = {
         asset

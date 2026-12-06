@@ -237,14 +237,16 @@ def _deletions(
     now: Callable[[], datetime],
     names: Collection[str],
 ) -> DeletionPlan | None:
-    """The deletions of the libraries this pass read, or None when deletions are off."""
+    """The deletions of the libraries this pass read in full, or None when deletions are off.
+
+    A library's pass is kept only once the library was read to the end and its photos done.
+    """
     if options.deletions is None:
         return None
     return plan_pass_deletions(
         state,
         options.deletions,
         read={done.plan.library for account in seen for done in account.done},
-        complete=all(account.unavailable is None for account in seen),
         names=names,
         now=now,
     )

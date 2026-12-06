@@ -248,8 +248,11 @@ Each one is backed by at least one test named after it.
 2. **Nothing is permanently deleted from Immich.** Deletions go to the trash, and only if the
    server's trash is enabled and keeps items longer than the tool needs to bring one back.
 3. **An incomplete read removes nothing.** With an expired session or a failed query, the pass
-   still imports, but trashes nothing. A removal never follows from an absence: a favourite is
-   removed, or a photo trashed, only when its own record says so (F17).
+   still imports, and trashes only in the libraries it read in full: a deletion in a library it
+   could not read waits. A removal never follows from an absence: a favourite is removed, or a
+   photo trashed, only when its own record says so (F17). A photo moved back from the Shared
+   Library to a personal library that cannot be read meanwhile is trashed, then comes back when
+   that library is read, as Immich answers its upload with the trashed asset.
 4. **A hidden photo is never visible**, at any point of its import.
 5. **Deletions are bounded.** Only photos imported within `window_days` are trashed, older
    ones are kept; more than `brake` deletions in 24 hours stops them all until a human accepts; a
@@ -319,9 +322,6 @@ Open questions:
   `personal_delay` is short, one interval.
 - **Q4** When a Recently Deleted list and its index count disagree (F17), which one matches what
   the Photos app shows?
-- **Q5** With one account's session expired, should removals still apply in the libraries that were
-  read in full? Today none are applied (§8.3); F14 removes the original reason for the Shared
-  Library.
 
 ## 13. Milestones
 
