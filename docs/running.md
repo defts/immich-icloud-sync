@@ -66,7 +66,8 @@ immich-icloud-sync reconcile
 
 It reads every library in full, lists the assets of each account, and says, library by library:
 
-- `missing`: the photos Immich lacks, and what a pass would do with each;
+- `missing`: the photos Immich lacks that a pass would import; those it would leave out, older
+  than `import.since` for instance, are counted;
 - `partial`: the photos Immich holds without every file, such as an edit;
 - `trashed`: the photos in Immich's trash, deleted there; they stay there;
 - `owner`: the photos in another account than a pass would choose; they stay there;

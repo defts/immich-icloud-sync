@@ -225,9 +225,9 @@ def test_a_plan_shows_what_deletions_do_and_the_results_count_them() -> None:
 
     assert render_plans([AccountPass("alice", (library,))]).splitlines() == [
         "alice, personal library: 1 to restore, 1 to trash",
-        "  restore   2026-11-28 18:02  IMG_0001.HEIC  shown again in Photos",
+        "  restore   2026-11-28 18:02  IMG_0001.HEIC  taken out of Recently Deleted",
         "  trash     2026-11-28 18:02  IMG_0002.HEIC  deleted in Photos",
-        "  keep                        IMG_0003.HEIC  deleted in Photos      "
+        "  keep                        IMG_0003.HEIC  deleted in Photos              "
         "an account could not be read in this pass",
     ]
     assert render_results([AccountPass("alice", (library,))]) == (
@@ -248,18 +248,18 @@ def test_an_edit_redone_or_undone_says_so(action: Action, text: str) -> None:
     assert files(item) == text
 
 
-def test_a_reconciliation_says_why_a_photo_is_missing_or_in_the_trash() -> None:
+def test_a_reconciliation_lists_what_a_pass_would_import_and_counts_what_it_leaves_out() -> None:
     shared, hidden = photo(2, library=SHARED), photo(1, roles=LIVE, hidden=True)
     result = Reconciliation(
         found=(Found(shared, "bob", {Role.ORIGINAL: "a1"}, trashed=True),),
-        missing=(Missing(hidden, None, "hidden"),),
+        missing=(Missing(photo(3), "alice"), Missing(hidden, None, "hidden")),
         extra={"alice": 3, "bob": 1},
     )
 
     assert render_reconciliation(result).splitlines() == [
-        "alice, personal library: 1 in iCloud, 0 in Immich, 1 missing",
-        "  missing   2026-11-28 18:02  IMG_0001.HEIC  original, live video, edited  "
-        "a pass leaves it out: hidden",
+        "alice, personal library: 2 in iCloud, 0 in Immich, 1 missing, "
+        "1 a pass leaves out (1 hidden)",
+        "  missing   2026-11-28 18:02  IMG_0003.HEIC  original  for alice",
         "",
         "shared library: 1 in iCloud, 1 in Immich, 1 in its trash, 0 missing",
         "  trashed   2026-11-28 18:02  IMG_0002.HEIC  in Immich's trash  stays there once adopted",

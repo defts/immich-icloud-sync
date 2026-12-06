@@ -16,7 +16,7 @@ class LibraryPass:
     cursor: str  # where the next read starts, kept if every planned photo is done
     unreadable: tuple[str, ...] = ()
     flags: tuple[FlagChange, ...] = ()  # flags changed in Photos since they were applied
-    restore: tuple[Restore, ...] = ()  # photos shown again in Photos, their files in the trash
+    restore: tuple[Restore, ...] = ()  # taken out of Recently Deleted, their files in the trash
     trash: tuple[Trash, ...] = ()  # photos deleted in Photos, to trash
     kept: tuple[Kept, ...] = ()  # photos deleted in Photos, kept, and why
     brake: bool = False  # the brake holds deletions until someone accepts them

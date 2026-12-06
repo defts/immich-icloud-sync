@@ -44,7 +44,7 @@ class Restore:
 
 
 def to_restore(photos: Iterable[Photo], known: Mapping[str, ImportState]) -> list[Restore]:
-    """The photos shown again in Photos whose files went to the Immich trash."""
+    """The photos taken out of Recently Deleted whose files went to the Immich trash."""
     return [
         Restore(photo, state.owner, state.assets)
         for photo in photos

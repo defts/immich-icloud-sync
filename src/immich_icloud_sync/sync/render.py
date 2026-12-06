@@ -29,7 +29,7 @@ def render_plans(passes: Sequence[AccountPass]) -> str:
                 for change in library.to_change
             ]
             rows += [
-                ("restore", *_told(item.photo), "shown again in Photos", [])
+                ("restore", *_told(item.photo), "taken out of Recently Deleted", [])
                 for item in library.restore
             ]
             rows += [
@@ -90,7 +90,9 @@ def render_reconciliation(result: Reconciliation) -> str:
         libraries.setdefault(lacking.photo.key.library, ([], []))[1].append(lacking)
     blocks = []
     for library in sorted(libraries, key=lambda lib: (lib.kind != "personal", lib.name)):
-        found, missing = libraries[library]
+        found, all_missing = libraries[library]
+        missing = [item for item in all_missing if item.left_out is None]
+        left_out = Counter(item.left_out for item in all_missing if item.left_out is not None)
         found.sort(key=lambda item: item.photo.taken_at, reverse=True)
         partial = [item for item in found if item.lacking]
         trashed = [item for item in found if item.trashed]
@@ -98,7 +100,7 @@ def render_reconciliation(result: Reconciliation) -> str:
         name = (
             f"{library.name}, personal library" if library.kind == "personal" else "shared library"
         )
-        parts = [f"{len(found) + len(missing)} in iCloud", f"{len(found)} in Immich"]
+        parts = [f"{len(found) + len(all_missing)} in iCloud", f"{len(found)} in Immich"]
         if partial:
             parts.append(f"{len(partial)} without every file")
         if trashed:
@@ -106,6 +108,9 @@ def render_reconciliation(result: Reconciliation) -> str:
         if elsewhere:
             parts.append(f"{len(elsewhere)} held by another account than a pass would choose")
         parts.append(f"{len(missing)} missing")
+        if left_out:
+            reasons = ", ".join(f"{count} {why}" for why, count in left_out.most_common())
+            parts.append(f"{left_out.total()} a pass leaves out ({reasons})")
         rows: list[Row] = [_missing(item) for item in missing]
         rows += [
             ("partial", *_told(item.photo), _labels(item.lacking), ["added by a pass once adopted"])
@@ -132,9 +137,8 @@ def render_reconciliation(result: Reconciliation) -> str:
 
 
 def _missing(item: Missing) -> Row:
-    notes = [f"a pass leaves it out: {item.left_out}"] if item.left_out else [f"for {item.owner}"]
     roles = [resource.role for resource in item.photo.resources]
-    return ("missing", *_told(item.photo), _labels(roles), notes)
+    return ("missing", *_told(item.photo), _labels(roles), [f"for {item.owner}"])
 
 
 def _labels(roles: Iterable[Role]) -> str:

@@ -287,7 +287,7 @@ class StateStore:
         )
 
     def forget_deletions(self, library: Library, records: Iterable[str]) -> None:
-        """Photos shown again in Photos: they are no longer to be trashed."""
+        """Photos taken out of Recently Deleted: they are no longer to be trashed."""
         self._db.executemany(
             "DELETE FROM deletion WHERE library = ? AND record = ?",
             [(str(library), record) for record in records],

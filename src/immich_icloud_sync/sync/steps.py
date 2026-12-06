@@ -78,7 +78,7 @@ def change_flags(
 def restore_photos(
     planned: LibraryPass, immich: Mapping[str, ImmichClient], state: StateStore, tell: Tell
 ) -> LibraryPass:
-    """Take out of the trash the photos shown again in Photos."""
+    """Take out of the trash the photos taken out of Recently Deleted."""
     restored, failed = 0, list(planned.failed)
     for item in planned.restore:
         try:
@@ -89,7 +89,7 @@ def restore_photos(
             continue
         state.mark_restored(item.photo.key)
         restored += 1
-        tell(progress("restored", item.photo, "shown again in Photos"))
+        tell(progress("restored", item.photo, "taken out of Recently Deleted"))
     return replace(planned, restored=restored, failed=tuple(failed))
 
 
