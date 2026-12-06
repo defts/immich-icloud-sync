@@ -106,6 +106,8 @@ Every command takes `--config`, or reads `$IMMICH_ICLOUD_SYNC_CONFIG`.
 - Accounts with Advanced Data Protection cannot be read: Apple keeps their photos out of reach of
   the web.
 - Apple asks for a new sign-in every few weeks; the daemon warns once a day until it is done.
+- A full read (the first pass, the weekly one, `reconcile`) needs memory in proportion to the
+  library: about 1.2 GB for 45,000 photos. The passes in between need much less.
 - Spaces need Noodle Gallery; on Immich, shared photos go to an album.
 - Photos another tool put in Immich are recognised by their size and name: one it converted or
   recompressed is not.
