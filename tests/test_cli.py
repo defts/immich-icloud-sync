@@ -4,6 +4,7 @@ import sys
 from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -18,7 +19,7 @@ from tests.fakes.cloudkit import personal_library
 from tests.fakes.command import CONFIG, Person, Result, run_command
 from tests.fakes.config import account
 from tests.fakes.icloud import ALICE, FakeICloud, photo
-from tests.fakes.immich import assets_server, server
+from tests.fakes.immich import PERMISSIONS, AssetsStub, assets_server, server
 
 BOB = Library("personal", "bob")
 SHARED = Library("shared", "SharedSync-0000")
@@ -465,3 +466,128 @@ def test_the_package_runs_as_a_module() -> None:
     )
 
     assert finished.stdout == f"immich-icloud-sync {version('immich-icloud-sync')}\n"
+
+
+READING = [*PERMISSIONS, "asset.read"]
+
+
+def held(photo_: Photo, role: Role = Role.ORIGINAL, *, name: str | None = None) -> dict[str, Any]:
+    """An asset as a search lists it, the file of `photo_` another tool uploaded as `name`."""
+    resource = photo_.resource(role)
+    return {
+        "id": f"held-{name or resource.filename}",
+        "originalFileName": name or resource.filename,
+        "fileCreatedAt": photo_.taken_at.isoformat(),
+        "exifInfo": {"fileSizeInByte": resource.size},
+        "visibility": "hidden" if role is Role.LIVE_VIDEO else "timeline",
+    }
+
+
+def reconciled() -> tuple[AssetsStub, dict[str, FakeICloud]]:
+    """Alice's Live Photo is in Immich but its edit, her photo 2 is not; Bob's photo 3 is in
+    Alice's account, and Alice has an asset of her own."""
+    live, kept = photo(1, roles=LIVE), photo(3, library=BOB)
+    immich = assets_server(KEYS, READING)
+    immich.held["secret-alice"] = [
+        held(live),
+        held(live, Role.LIVE_VIDEO, name="IMG_0001_HEVC.MOV"),
+        held(kept),
+        held(photo(9), name="scan.jpg"),
+    ]
+    icloud = {
+        "alice": FakeICloud({ALICE: [live, photo(2, taken="2026-11-20T08:00:00+01:00")]}),
+        "bob": FakeICloud({BOB: [kept]}),
+    }
+    return immich, icloud
+
+
+def test_reconcile_tells_what_immich_lacks_and_changes_nothing(tmp_path: Path) -> None:
+    immich, icloud = reconciled()
+
+    result = run_command(tmp_path, ["reconcile"], icloud=icloud, transport=immich.transport)
+
+    assert (result.code, result.err) == (0, "")
+    assert result.out.splitlines() == [
+        "Immich 3.4.2 at http://immich.test:2283",
+        "",
+        "alice, personal library read: 2 in iCloud",
+        "bob, personal library read: 1 in iCloud",
+        "",
+        "alice, personal library: 2 in iCloud, 1 in Immich, 1 without every file, 1 missing",
+        "  missing   2026-11-20 08:00  IMG_0002.HEIC  original  for alice",
+        "  partial   2026-11-28 18:02  IMG_0001.HEIC  edited    added by a pass once adopted",
+        "",
+        "bob, personal library: 1 in iCloud, 1 in Immich, "
+        "1 held by another account than a pass would choose, 0 missing",
+        "  owner     2026-11-28 18:02  IMG_0003.HEIC  held by alice  a pass would choose bob",
+        "",
+        "In Immich without a photo in iCloud: alice 1",
+        "Nothing was downloaded, and nothing changed.",
+    ]
+    assert (immich.uploads, immich.updates) == ([], [])
+    with StateStore.open(tmp_path / "data" / "state.db") as state:
+        assert state.all_imports() == {}
+
+
+def test_after_adopting_a_run_adds_only_what_immich_lacks(tmp_path: Path) -> None:
+    immich, icloud = reconciled()
+
+    adopted = run_command(
+        tmp_path, ["reconcile", "--adopt"], icloud=icloud, transport=immich.transport
+    )
+    result = run_command(tmp_path, ["run"], icloud=icloud, transport=immich.transport)
+
+    assert adopted.out.splitlines()[-1] == (
+        "Adopted: 2. Passes follow them from now on, without a copy."
+    )
+    assert "bob, personal library: 1 up to date" in result.out.splitlines()
+    assert [upload["file"] for upload in immich.uploads] == ["IMG_E0001.HEIC", "IMG_0002.HEIC"]
+    assert immich.stacks == [["asset-IMG_E0001.HEIC", "held-IMG_0001.HEIC"]]
+
+
+def test_adopted_shared_photos_count_as_published(tmp_path: Path) -> None:
+    config = CONFIG + '\n[shared_library]\ntarget = "album:Family"\n'
+    immich = assets_server(KEYS, ["all"])
+    immich.routes["GET", "/api/albums"] = httpx.Response(
+        200, json=[{"id": "album-1", "albumName": "Family"}]
+    )
+    shared = photo(1, library=SHARED)
+    immich.held["secret-alice"] = [held(shared)]
+    icloud = {
+        "alice": FakeICloud({ALICE: [], SHARED: [shared]}),
+        "bob": FakeICloud({BOB: [], SHARED: [shared]}),
+    }
+
+    run_command(
+        tmp_path, ["reconcile", "--adopt"], config=config, icloud=icloud, transport=immich.transport
+    )
+    run_command(tmp_path, ["run"], config=config, icloud=icloud, transport=immich.transport)
+
+    assert (immich.uploads, immich.published) == ([], [])
+
+
+def test_reconcile_needs_keys_that_read_assets(tmp_path: Path) -> None:
+    immich, icloud = reconciled()
+    immich.routes["GET", "/api/api-keys/me"] = httpx.Response(
+        200, json={"permissions": PERMISSIONS}
+    )
+
+    result = run_command(tmp_path, ["reconcile"], icloud=icloud, transport=immich.transport)
+
+    assert result.code == 1
+    assert result.err.splitlines() == [
+        "error: account alice: its API key lacks asset.read",
+        "error: account bob: its API key lacks asset.read",
+    ]
+
+
+def test_reconcile_with_an_account_it_cannot_read_fails(tmp_path: Path) -> None:
+    immich, icloud = reconciled()
+    del icloud["bob"]
+
+    result = run_command(tmp_path, ["reconcile"], icloud=icloud, transport=immich.transport)
+
+    assert result.code == 1
+    assert result.out.splitlines()[-2] == (
+        "bob: not read, no iCloud session yet: sign in with `immich-icloud-sync auth bob`"
+    )

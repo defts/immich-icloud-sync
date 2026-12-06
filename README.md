@@ -53,7 +53,8 @@ or install it with Python 3.12 or later: `uv tool install immich-icloud-sync` (o
 2. Write a configuration: [examples/config.toml](examples/config.toml) shows every setting.
 3. Sign each Apple account in, once. `auth` asks for the password and a two-factor code, and keeps
    the session, never the password.
-4. Check, look at what a pass would do, then run it.
+4. Check, look at what a pass would do, then run it. Photos already in Immich, put there by
+   another tool? [Start from them](docs/running.md#starting-from-a-library-already-in-immich).
 
 ```sh
 immich-icloud-sync check --config config.toml
@@ -73,6 +74,7 @@ immich-icloud-sync daemon --config config.toml
 | `status` | The last passes and the state of each account. |
 | `trigger [--full]` | Asks the running daemon for a pass now. |
 | `accept-deletions` | Lets the deletions the brake holds go at the next pass. |
+| `reconcile [--adopt]` | Compares iCloud with Immich without downloading anything, and says what Immich lacks. `--adopt` takes over the photos it holds. |
 
 Every command takes `--config`, or reads `$IMMICH_ICLOUD_SYNC_CONFIG`.
 
@@ -97,8 +99,8 @@ Every command takes `--config`, or reads `$IMMICH_ICLOUD_SYNC_CONFIG`.
   the web.
 - Apple asks for a new sign-in every few weeks; the daemon warns once a day until it is done.
 - Spaces need Noodle Gallery; on Immich, shared photos go to an album.
-- Photos already in Immich, imported by another tool, are not recognised: a file with the same
-  bytes is not stored twice, but one converted or recompressed is.
+- Photos another tool put in Immich are recognised by their size and name: one it converted or
+  recompressed is not.
 
 ## Development
 

@@ -1,0 +1,62 @@
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from immich_icloud_sync.icloud.model import Library, Role
+from immich_icloud_sync.rules.reconcile import Found, Reconciliation
+from immich_icloud_sync.state.store import StateStore
+from immich_icloud_sync.sync.reconciling import adopt
+from tests.fakes.icloud import ALICE, photo
+
+NOW = datetime(2026, 12, 6, 9, 0, tzinfo=UTC)
+SHARED = Library("shared", "SharedSync-0000")
+
+
+@pytest.fixture
+def state(tmp_path: Path) -> Iterator[StateStore]:
+    with StateStore.open(tmp_path / "state.db") as store:
+        yield store
+
+
+def test_photos_found_are_recorded_as_imported_where_they_are(state: StateStore) -> None:
+    live = photo(1, roles=[Role.ORIGINAL, Role.LIVE_VIDEO], favorite=True)
+    shared = photo(2, library=SHARED, hidden=True)
+    found = (
+        Found(live, "alice", {Role.ORIGINAL: "o1"}),  # its video is missing: the next pass adds it
+        Found(shared, "bob", {Role.ORIGINAL: "o2"}, expected="alice"),
+    )
+
+    adopted = adopt(Reconciliation(found, (), {}), state, target="space:Family", now=lambda: NOW)
+
+    assert adopted == 2
+    first = state.imports(ALICE)["R0001"]
+    assert (first.owner, first.files, first.done, first.favorite) == (
+        "alice",
+        {Role.ORIGINAL: "o1"},
+        True,
+        True,
+    )
+    assert first.fingerprints == {Role.ORIGINAL: live.resource(Role.ORIGINAL).fingerprint}
+    second = state.imports(SHARED)["R0002"]
+    assert (second.owner, second.hidden) == (
+        "bob",
+        False,
+    )  # shown in Immich: the next pass locks it
+    assert state.published(SHARED, "space:Family") == {"R0002"}
+
+
+def test_a_photo_the_state_knows_is_left_as_it_is(state: StateStore) -> None:
+    known = photo(1)
+    state.start_import(known.key, owner="bob")
+
+    adopted = adopt(
+        Reconciliation((Found(known, "alice", {Role.ORIGINAL: "o1"}),), (), {}),
+        state,
+        target=None,
+        now=lambda: NOW,
+    )
+
+    assert adopted == 0
+    assert state.imports(ALICE)["R0001"].owner == "bob"

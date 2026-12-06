@@ -1,6 +1,7 @@
 """What the client sends to Immich and reads back."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal
 
@@ -30,6 +31,7 @@ class User(Answer):
 
 class Visibility(StrEnum):
     TIMELINE = "timeline"
+    ARCHIVE = "archive"  # out of the timeline, by the user's choice
     HIDDEN = "hidden"  # out of every view; how a Live Photo's video is kept
     LOCKED = "locked"  # in the locked folder, behind the user's PIN code
 
@@ -41,6 +43,17 @@ class Destination:
     kind: Literal["space", "album"]
     id: str
     name: str
+
+
+@dataclass(frozen=True)
+class Asset:
+    """An asset as `reconcile` compares it with iCloud: its file, its size, its date."""
+
+    id: str
+    filename: str  # as uploaded
+    size: int | None  # in bytes, once Immich has read the file
+    taken_at: datetime  # as Immich has it, in UTC
+    visibility: Visibility
 
 
 @dataclass(frozen=True)

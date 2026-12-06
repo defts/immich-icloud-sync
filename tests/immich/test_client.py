@@ -344,3 +344,38 @@ def test_a_space_refusing_one_by_one_for_another_reason_raises() -> None:
 
     with pytest.raises(ImmichRefused, match="gone"):
         stub.client().publish(Destination("space", "s1", "Family"), ["a", "b"])
+
+
+def test_every_asset_a_key_reaches_is_listed_page_by_page() -> None:
+    def search(request: httpx.Request) -> httpx.Response:
+        sent = body(request)
+        assert sent["withExif"] is True
+        if sent["visibility"] == "timeline":
+            item = {
+                "id": f"t{sent['page']}",
+                "originalFileName": "IMG_0001.HEIC",
+                "fileCreatedAt": "2026-11-28T17:02:00.000Z",
+                "exifInfo": {"fileSizeInByte": 1000},
+            }
+            following = "2" if sent["page"] == 1 else None
+            return httpx.Response(200, json={"assets": {"items": [item], "nextPage": following}})
+        if sent["visibility"] == "hidden":
+            unsized = {
+                "id": "h1",
+                "originalFileName": "IMG_0001.MOV",
+                "fileCreatedAt": "2026-11-28T17:02:01.000Z",
+                "exifInfo": None,
+            }
+            return httpx.Response(200, json={"assets": {"items": [unsized], "nextPage": None}})
+        return httpx.Response(200, json={"assets": {"items": [], "nextPage": None}})
+
+    stub = ImmichStub({("POST", "/api/search/metadata"): search})
+
+    assets = list(stub.client().assets())
+
+    assert [(a.id, a.filename, a.size, a.visibility) for a in assets] == [
+        ("t1", "IMG_0001.HEIC", 1000, Visibility.TIMELINE),
+        ("t2", "IMG_0001.HEIC", 1000, Visibility.TIMELINE),
+        ("h1", "IMG_0001.MOV", None, Visibility.HIDDEN),
+    ]
+    assert assets[0].taken_at == datetime.fromisoformat("2026-11-28T17:02:00+00:00")

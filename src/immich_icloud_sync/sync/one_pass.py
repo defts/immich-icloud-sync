@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from immich_icloud_sync.config.model import Account
-from immich_icloud_sync.icloud.model import Library
+from immich_icloud_sync.icloud.model import Library, Photo
 from immich_icloud_sync.icloud.port import ICloudPhotos, ICloudUnavailable, SignInNeeded
 from immich_icloud_sync.immich.client import ImmichClient
 from immich_icloud_sync.immich.models import Destination
@@ -19,8 +19,9 @@ from immich_icloud_sync.rules.deletions import (
     to_restore,
 )
 from immich_icloud_sync.rules.flags import plan_flags
-from immich_icloud_sync.rules.imports import plan_imports
+from immich_icloud_sync.rules.imports import ImportPlan, PlannedImport, Skipped, plan_imports
 from immich_icloud_sync.rules.owners import NoOwner, Owners
+from immich_icloud_sync.state.records import ImportState
 from immich_icloud_sync.state.store import StateStore
 from immich_icloud_sync.sync.apply import Importer
 from immich_icloud_sync.sync.deleting import plan_pass_deletions, trash_photos
@@ -137,6 +138,37 @@ def run_pass(
     return _each_library(accounts, connect, state, options, act=imported, finish=deletions)
 
 
+def read_pass(
+    accounts: Sequence[Account],
+    connect: Connect,
+    state: StateStore,
+    options: Options,
+    *,
+    tell: Tell,
+) -> tuple[list[PlannedImport | Skipped], list[AccountPass]]:
+    """Read every photo of every library in full, telling each library as it is read, and say
+    what a pass would do with each photo were it new: import it for an account, or leave it out.
+    Nothing is changed but who each account is in iCloud."""
+    photos: list[PlannedImport | Skipped] = []
+
+    def read(
+        account: _Account,
+        icloud: ICloudPhotos,
+        library: Library,
+        owner: str | Owners,
+    ) -> None:
+        listed = icloud.changes(library, None).photos
+        tell(f"{account.name}, {library.kind} library read: {len(listed)} in iCloud")
+        plan = _plan_imports(library, listed, {}, state=state, options=options, owner=owner)
+        decided: list[PlannedImport | Skipped] = [*plan.items, *plan.skipped]
+        photos.extend(decided)
+        planned = {item.photo.key for item in decided}
+        photos.extend(Skipped(p, "older than import.since") for p in listed if p.key not in planned)
+
+    passes = _each_library(accounts, connect, state, options, act=read, finish=lambda _: None)
+    return photos, passes
+
+
 def _each_library(
     accounts: Sequence[Account],
     connect: Connect,
@@ -195,11 +227,29 @@ def _plan(
     now: Callable[[], datetime],
 ) -> LibraryPass:
     changes = icloud.changes(library, None if options.full else state.cursor(library))
-    decide: Callable[..., str | NoOwner] | str = owner.of if isinstance(owner, Owners) else owner
     known = state.imports(library)
-    plan = plan_imports(
+    plan = _plan_imports(library, changes.photos, known, state=state, options=options, owner=owner)
+    flags = tuple(plan_flags(changes.photos, known))
+    if options.deletions is not None:
+        state.note_deletions(library, [key.record for key in changes.deleted], at=now())
+        state.forget_deletions(library, [photo.key.record for photo in changes.photos])
+    restore = tuple(to_restore(changes.photos, known))  # trashed while deletions were on, maybe
+    return LibraryPass(plan, changes.cursor, changes.unreadable, flags, restore)
+
+
+def _plan_imports(
+    library: Library,
+    photos: Sequence[Photo],
+    known: Mapping[str, ImportState],
+    *,
+    state: StateStore,
+    options: Options,
+    owner: str | Owners,
+) -> ImportPlan:
+    decide: Callable[..., str | NoOwner] | str = owner.of if isinstance(owner, Owners) else owner
+    return plan_imports(
         library,
-        changes.photos,
+        photos,
         known,
         owner=decide,
         skip_hidden=options.skip_hidden,
@@ -207,12 +257,6 @@ def _plan(
         leave_out=options.leave_out,
         imported_files=state.fingerprints() if options.since is not None else (),
     )
-    flags = tuple(plan_flags(changes.photos, known))
-    if options.deletions is not None:
-        state.note_deletions(library, [key.record for key in changes.deleted], at=now())
-        state.forget_deletions(library, [photo.key.record for photo in changes.photos])
-    restore = tuple(to_restore(changes.photos, known))  # trashed while deletions were on, maybe
-    return LibraryPass(plan, changes.cursor, changes.unreadable, flags, restore)
 
 
 def _attach(seen: list[_Account], plan: DeletionPlan, *, trashed: Mapping[Library, int]) -> None:

@@ -1,6 +1,6 @@
 # immich-icloud-sync — design
 
-**Status:** M1 to M5 built; M6 and M7 to come.
+**Status:** M1 to M5 and M7 done; M6 under way.
 
 ## 1. Summary
 
@@ -109,6 +109,7 @@ the other member's, F23 on throwaway Immich and Noodle Gallery servers, F24 from
 | D17 | Stock Immich is a first-class target, tested in CI against a real server, as is Noodle Gallery. | A mode the author does not run daily only stays working if CI runs it. |
 | D18 | MIT licence. | The licence of the two iCloud libraries; the tool talks to Immich over HTTP and embeds none of its code. |
 | D19 | Supported servers: Immich 3.x from 3.4, and the Noodle Gallery releases built on it. Any other version is refused at start-up. | What CI tests is what is supported; a new major version gets its own CI job before it is accepted. |
+| D20 | `reconcile` compares iCloud with Immich **without downloading a file**: every library is read in full, every asset of each account is listed (the locked folder is out of reach, R5). A file is matched by its size, then its name (the same stem, or one that starts with its original's, as other tools name edits and Live Photo videos), then the closest date; one Immich has not sized yet, by its exact name. A photo is found when its original is, in whichever account holds it. `--adopt` records the photos found as imported in that account, and the Shared Library ones as published; it writes the local state only. | Fingerprints are not Immich checksums (F12). A library another tool built has to be followed, not imported again: a copy in another account, or a second publication, would undo its work. |
 
 ## 6. Architecture
 
@@ -151,13 +152,13 @@ flowchart LR
 | `config` | TOML model, validation, secret loading |
 | `icloud` | The port, its photo model, the pyicloud-backed adapter |
 | `immich` | HTTP client, version guard, start-up checks (keys, permissions, destination, trash) |
-| `rules` | Pure decisions: owner, import plan, flag changes, publication, deletions |
+| `rules` | Pure decisions: owner, import plan, flag changes, publication, deletions, reconciliation |
 | `sync` | One pass: runs the steps in order, applies plans, writes the run report |
 | `state` | SQLite access and migrations |
 | `daemon` | Scheduler, signals, the daemon's loop |
 | `api` | HTTP endpoints and Prometheus metrics |
 | `notify` | Webhook delivery, rate limiting of repeated alerts |
-| `cli` | `run`, `daemon`, `auth`, `check`, `status`, `trigger`, `accept-deletions` |
+| `cli` | `run`, `daemon`, `auth`, `check`, `status`, `trigger`, `accept-deletions`, `reconcile` |
 
 ### One pass
 
@@ -328,13 +329,13 @@ Open questions:
 | --- | --- | --- |
 | S1 | Spike: does the web API give the contributor? | Done (F2–F5). |
 | S2 | Spike: pyicloud login and record queries, personal and shared zones, both members, change feed. | Done (F10, F11, F13 to F17). |
-| S3 | Spike: match `resOriginalFingerprint` to Immich checksums. | Done (F12): not by checksum. Adopting an existing library needs another key (file name and size) or a new download; designed with M6. |
+| S3 | Spike: match `resOriginalFingerprint` to Immich checksums. | Done (F12): not by checksum. An existing library is matched by file size and name instead (D20). |
 | M1 | Skeleton: config, state, Immich client, CI with real servers; dry-run import plan of a personal library from a fake iCloud. | `run --dry-run` prints a correct plan. |
 | M2 | Personal library for real: iCloud adapter, `auth`, change feed, download and verification, upload, stacks, hidden photos; dates and locations checked against real records. | Done: 393 photos imported byte for byte, a pass stopped by hand resumed, the next pass does nothing. |
 | M3 | Shared library: owner, destination (space and album), moved photos. | Done: 180 shared photos of two members imported to their contributor and published to a space, the next pass doing nothing. |
 | M4 | Flags, deletions and edits made again or undone in Photos, with every guard. | Done: §8 covered by tests; an edit redone goes on top of its stack, one undone puts the original back on top, old edits stay below. |
 | M5 | Daemon, API, metrics, webhooks, Docker image. | Done: the container runs passes on schedule and on request, and answers `status`. |
-| M6 | Shadow run: dry-run beside the private tool on the same libraries, plans compared daily. | Two weeks without an unexplained difference, then cut over. |
+| M6 | Switch-over from the private tool: `reconcile` on the library it built, `--adopt`, dry runs beside it, then cut over. | `reconcile` explains every difference; after the cut-over, passes import new photos only, without a copy. |
 | M7 | First public release: README, user docs, PyPI and container image. | — |
 
 This project is independent and not affiliated with Immich, FUTO, Noodle Gallery or Apple.

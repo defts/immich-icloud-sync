@@ -5,12 +5,14 @@ from collections.abc import Iterable, Sequence
 from datetime import datetime
 
 from immich_icloud_sync import PROGRAM
-from immich_icloud_sync.icloud.model import Photo
+from immich_icloud_sync.icloud.model import Library, Photo, Role
 from immich_icloud_sync.rules.flags import FlagChange
 from immich_icloud_sync.rules.imports import Action, PlannedImport
+from immich_icloud_sync.rules.reconcile import Found, Missing, Reconciliation
 from immich_icloud_sync.sync.report import AccountPass, LibraryPass
 
 UNITS = ("B", "kB", "MB", "GB", "TB")
+type Row = tuple[str, datetime | None, str, str, list[str]]  # word, date, file, what, notes
 WIDTH = max(len(word) for word in [*Action, "imported", "restored", "change"])
 
 
@@ -79,6 +81,59 @@ def _results(library: LibraryPass) -> list[str]:
     return [f"{library.imported} imported"] + [f"{n} {what}" for n, what in counts if n]
 
 
+def render_reconciliation(result: Reconciliation) -> str:
+    """What `reconcile` found, library by library, then the assets without a photo."""
+    libraries: dict[Library, tuple[list[Found], list[Missing]]] = {}
+    for held in result.found:
+        libraries.setdefault(held.photo.key.library, ([], []))[0].append(held)
+    for lacking in result.missing:
+        libraries.setdefault(lacking.photo.key.library, ([], []))[1].append(lacking)
+    blocks = []
+    for library in sorted(libraries, key=lambda lib: (lib.kind != "personal", lib.name)):
+        found, missing = libraries[library]
+        found.sort(key=lambda item: item.photo.taken_at, reverse=True)
+        partial = [item for item in found if item.lacking]
+        elsewhere = [item for item in found if item.expected is not None]
+        name = (
+            f"{library.name}, personal library" if library.kind == "personal" else "shared library"
+        )
+        parts = [f"{len(found) + len(missing)} in iCloud", f"{len(found)} in Immich"]
+        if partial:
+            parts.append(f"{len(partial)} without every file")
+        if elsewhere:
+            parts.append(f"{len(elsewhere)} held by another account than a pass would choose")
+        parts.append(f"{len(missing)} missing")
+        rows: list[Row] = [_missing(item) for item in missing]
+        rows += [
+            ("partial", *_told(item.photo), _labels(item.lacking), ["added by a pass once adopted"])
+            for item in partial
+        ]
+        rows += [
+            (
+                "owner",
+                *_told(item.photo),
+                f"held by {item.owner}",
+                [f"a pass would choose {item.expected}"],
+            )
+            for item in elsewhere
+        ]
+        blocks.append([f"{name}: {', '.join(parts)}", *_table(rows)])
+    if result.extra:
+        extra = ", ".join(f"{account} {count}" for account, count in result.extra.items())
+        blocks.append([f"In Immich without a photo in iCloud: {extra}"])
+    return "\n".join("\n".join(block) + "\n" for block in blocks)
+
+
+def _missing(item: Missing) -> Row:
+    notes = [f"a pass leaves it out: {item.left_out}"] if item.left_out else [f"for {item.owner}"]
+    roles = [resource.role for resource in item.photo.resources]
+    return ("missing", *_told(item.photo), _labels(roles), notes)
+
+
+def _labels(roles: Iterable[Role]) -> str:
+    return ", ".join(role.label for role in roles)
+
+
 def header(account: str, library: LibraryPass) -> str:
     plan = library.plan
     actions = Counter(item.action for item in plan.items)
@@ -143,9 +198,6 @@ def _why(account: AccountPass) -> str:
     if account.sign_in:
         return f"{account.unavailable}: sign in with `{PROGRAM} auth {account.account}`"
     return str(account.unavailable)
-
-
-type Row = tuple[str, datetime | None, str, str, list[str]]  # word, date, file, what, notes
 
 
 def _told(photo: Photo) -> tuple[datetime, str]:

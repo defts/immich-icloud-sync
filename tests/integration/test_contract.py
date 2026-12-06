@@ -10,6 +10,7 @@ from immich_icloud_sync.immich.client import ImmichClient
 from immich_icloud_sync.immich.errors import ImmichRefused
 from immich_icloud_sync.immich.models import AssetChanges, Destination, Upload, Visibility
 from immich_icloud_sync.immich.preflight import (
+    READING_PERMISSIONS,
     REQUIRED_PERMISSIONS,
     TARGET_PERMISSIONS,
     ServerProblems,
@@ -207,6 +208,31 @@ def test_a_locked_asset_is_out_of_reach_of_the_api_key(
     assert not person.can_see(hidden.id)
     person.unlock()
     assert person.asset(hidden.id)["visibility"] == "locked"
+
+
+def test_every_asset_the_key_reaches_is_listed_with_its_size(
+    server: Server, person: Person, tmp_path: Path
+) -> None:
+    with ImmichClient(server.url, person.api_key(REQUIRED_PERMISSIONS | READING_PERMISSIONS)) as c:
+        motion_file, still_file = video(tmp_path, "IMG_0001.MOV"), image(tmp_path, "IMG_0001.PNG")
+        motion = upload(c, motion_file, visibility=Visibility.HIDDEN)
+        still = upload(c, still_file, live_video=motion.id)
+        archived, locked = (
+            upload(c, image(tmp_path, "IMG_0002.PNG")),
+            upload(c, image(tmp_path, "IMG_0003.PNG")),
+        )
+        c.update([archived.id], AssetChanges(visibility=Visibility.ARCHIVE))
+        c.update([locked.id], AssetChanges(visibility=Visibility.LOCKED))
+        server.wait_for_jobs()
+
+        assets = {asset.id: asset for asset in c.assets()}
+
+    assert set(assets) == {still.id, motion.id, archived.id}  # the locked folder is out of reach
+    assert (assets[still.id].filename, assets[still.id].taken_at) == ("IMG_0001.PNG", TAKEN)
+    assert assets[still.id].size == still_file.stat().st_size
+    assert assets[motion.id].size == motion_file.stat().st_size
+    assert assets[motion.id].visibility is Visibility.HIDDEN
+    assert assets[archived.id].visibility is Visibility.ARCHIVE
 
 
 ALBUM_SHARING = REQUIRED_PERMISSIONS | TARGET_PERMISSIONS["album"]

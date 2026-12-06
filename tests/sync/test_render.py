@@ -7,12 +7,14 @@ from immich_icloud_sync.icloud.model import Library, Role
 from immich_icloud_sync.rules.deletions import Kept, Restore, Trash
 from immich_icloud_sync.rules.flags import FlagChange
 from immich_icloud_sync.rules.imports import Action, PlannedImport, plan_imports
+from immich_icloud_sync.rules.reconcile import Found, Missing, Reconciliation
 from immich_icloud_sync.state.records import ImportState
 from immich_icloud_sync.sync.render import (
     files,
     human_size,
     progress,
     render_plans,
+    render_reconciliation,
     render_results,
 )
 from immich_icloud_sync.sync.report import AccountPass, LibraryPass, outcome, summary
@@ -244,3 +246,22 @@ def test_an_edit_redone_or_undone_says_so(action: Action, text: str) -> None:
     item = PlannedImport(action, photo(1), "alice", ())
 
     assert files(item) == text
+
+
+def test_a_reconciliation_says_why_a_pass_would_leave_a_missing_photo_out() -> None:
+    shared, hidden = photo(2, library=SHARED), photo(1, roles=LIVE, hidden=True)
+    result = Reconciliation(
+        found=(Found(shared, "bob", {Role.ORIGINAL: "a1"}),),
+        missing=(Missing(hidden, None, "hidden"),),
+        extra={"alice": 3, "bob": 1},
+    )
+
+    assert render_reconciliation(result).splitlines() == [
+        "alice, personal library: 1 in iCloud, 0 in Immich, 1 missing",
+        "  missing   2026-11-28 18:02  IMG_0001.HEIC  original, live video, edited  "
+        "a pass leaves it out: hidden",
+        "",
+        "shared library: 1 in iCloud, 1 in Immich, 0 missing",
+        "",
+        "In Immich without a photo in iCloud: alice 3, bob 1",
+    ]

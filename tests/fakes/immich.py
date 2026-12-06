@@ -58,10 +58,12 @@ def server(accounts: Mapping[str, str], permissions: list[str] = PERMISSIONS) ->
     return ImmichStub(_ready(accounts, permissions))
 
 
-def assets_server(accounts: Mapping[str, str]) -> "AssetsStub":
+def assets_server(
+    accounts: Mapping[str, str], permissions: list[str] = PERMISSIONS
+) -> "AssetsStub":
     """A ready server that also takes uploads, updates and stacks: `{api key: account name}`."""
     stub = AssetsStub()
-    stub.routes.update(_ready(accounts, PERMISSIONS))
+    stub.routes.update(_ready(accounts, permissions))
     return stub
 
 
@@ -103,7 +105,8 @@ class AssetsStub(ImmichStub):
     """Uploads, updates and stacks, answered as Immich would for the cases unit tests need.
 
     An upload becomes the asset `asset-<file name>`, the same one when the file comes again. A
-    locked asset is out of reach: an update that names it is refused, as the API key is.
+    locked asset is out of reach: an update that names it is refused, as the API key is. A
+    search lists what `held` gives the API key, in one page.
     """
 
     def __init__(self) -> None:
@@ -116,8 +119,10 @@ class AssetsStub(ImmichStub):
                 ("PUT", "/api/albums/album-1/assets"): self._publish,
                 ("DELETE", "/api/assets"): self._trash,
                 ("POST", "/api/trash/restore/assets"): self._restore,
+                ("POST", "/api/search/metadata"): self._search,
             }
         )
+        self.held: dict[str, list[dict[str, Any]]] = {}  # by API key, the assets a search lists
         self.trashed: set[str] = set()
         self.unpublishable: set[str] = set()  # assets a space or an album refuses
         self.published: list[tuple[str, str, list[str]]] = []  # destination, key, assets
@@ -169,6 +174,12 @@ class AssetsStub(ImmichStub):
         self.published.append((destination, request.headers["x-api-key"], taken))
         answers = [{"id": a, "success": a not in refused, "error": "not_found"} for a in assets]
         return httpx.Response(200, json=answers)
+
+    def _search(self, request: httpx.Request) -> httpx.Response:
+        sent = body(request)
+        held = self.held.get(request.headers["x-api-key"], [])
+        items = [item for item in held if item["visibility"] == sent["visibility"]]
+        return httpx.Response(200, json={"assets": {"items": items, "nextPage": None}})
 
     def _stack(self, request: httpx.Request) -> httpx.Response:
         self.stacks.append(body(request)["assetIds"])

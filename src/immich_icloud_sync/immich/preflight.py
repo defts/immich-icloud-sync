@@ -26,6 +26,7 @@ HOW_TO_CREATE = {
 }
 NOT_FOUND = 404
 DELETION_PERMISSIONS = frozenset({"asset.delete"})
+READING_PERMISSIONS = frozenset({"asset.read"})  # for `reconcile`
 TRASH_DAYS = 30  # how long Photos keeps a photo in Recently Deleted
 
 
@@ -43,14 +44,20 @@ class ServerProblems(Exception):
 
 
 def check_server(
-    clients: Mapping[str, ImmichClient], target: Target = NOWHERE, *, deletions: bool = False
+    clients: Mapping[str, ImmichClient],
+    target: Target = NOWHERE,
+    *,
+    deletions: bool = False,
+    reading: bool = False,
 ) -> ServerCheck:
     """Check the server, each account's key, and that each sees where shared photos go.
 
     `clients` is `{account name: its client}`. With `deletions`, the server's trash has to keep
-    an asset as long as Photos keeps a deleted photo, for one restored there to come back.
+    an asset as long as Photos keeps a deleted photo, for one restored there to come back. With
+    `reading`, each key has to list its user's assets, as `reconcile` does.
     """
     required = REQUIRED_PERMISSIONS | TARGET_PERMISSIONS[target.kind]
+    required |= READING_PERMISSIONS if reading else frozenset()
     try:
         check = _check(clients, required | (DELETION_PERMISSIONS if deletions else frozenset()))
         if deletions:

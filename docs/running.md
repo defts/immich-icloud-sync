@@ -53,6 +53,37 @@ User=photos
 `daemon` stops on `SIGTERM` or `SIGINT`: at once between passes, and during a pass by interrupting
 it; the next pass finishes what it left. `SIGUSR1` asks for a pass now.
 
+## Starting from a library already in Immich
+
+When another tool (icloudpd, the Immich app) has put the photos in Immich already, a first pass
+would take them all again: the same bytes are not stored twice, but a photo could go to another
+account than the other tool chose, and every shared photo would be published again. `reconcile`
+compares both sides first, without downloading a file:
+
+```sh
+immich-icloud-sync reconcile
+```
+
+It reads every library in full, lists the assets of each account, and says, library by library:
+
+- `missing`: the photos Immich lacks, and what a pass would do with each;
+- `partial`: the photos Immich holds without every file, such as an edit;
+- `owner`: the photos in another account than a pass would choose; they stay there;
+- how many assets have no photo in iCloud: files from elsewhere, left alone.
+
+A file is recognised by its size and its name, the names other tools give included
+(`IMG_1234-adjusted.JPG`, `IMG_1234_HEVC.MOV`); one they converted or recompressed is not. The API
+keys need `asset.read`. When the result looks right, stop the other tool and adopt what was found:
+
+```sh
+immich-icloud-sync reconcile --adopt
+immich-icloud-sync run --dry-run
+```
+
+Adopting records the photos found as imported, in the account that holds them, and writes nothing
+to Immich. Shared Library photos count as published, so one taken out of the target stays out. The
+next pass imports the missing photos and files, and locks the photos hidden in Photos.
+
 ## What a pass does
 
 1. Checks the server, each API key and the target.

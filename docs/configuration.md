@@ -52,7 +52,8 @@ The API key needs these permissions:
 - always: `user.read`, `asset.upload`, `asset.update`, `stack.create`;
 - with a space as `target`: `sharedSpace.read`, `sharedSpaceAsset.create`;
 - with an album as `target`: `album.read`, `albumAsset.create`;
-- with deletions on: `asset.delete`.
+- with deletions on: `asset.delete`;
+- for `reconcile`: `asset.read`.
 
 An account taken out of the configuration keeps its photos in Immich, but they no longer change:
 no flag, no publication, no deletion. A Shared Library photo its person adds later goes to

@@ -1,6 +1,6 @@
 """The Immich API, as one user sees it through one of their API keys."""
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import datetime
 from pathlib import Path
 from types import TracebackType
@@ -10,6 +10,7 @@ import httpx
 
 from immich_icloud_sync.immich.errors import ImmichRefused, ImmichUnreachable
 from immich_icloud_sync.immich.models import (
+    Asset,
     AssetChanges,
     Destination,
     ServerVersion,
@@ -22,6 +23,7 @@ TIMEOUT = httpx.Timeout(60.0)
 MESSAGE_LENGTH = 300
 BATCH = 500  # assets named per request
 UNAVAILABLE = frozenset({502, 503, 504})
+SEARCH_PAGE = 1000  # assets listed per request, the most Immich gives
 BAD_REQUEST = 400
 
 
@@ -147,6 +149,18 @@ class ImmichClient:
         path = f"/shared-spaces/{destination.id}/assets"
         self._call("POST", path, json={"assetIds": asset_ids})
 
+    def assets(self) -> Iterator[Asset]:
+        """Every asset of the user an API key can reach: the timeline, the archive, and hidden
+        ones such as the videos of Live Photos. The locked folder is out of reach (design R5)."""
+        for visibility in (Visibility.TIMELINE, Visibility.ARCHIVE, Visibility.HIDDEN):
+            page: int | None = 1
+            while page is not None:
+                body = {"page": page, "size": SEARCH_PAGE, "visibility": visibility.value}
+                answer = self._call("POST", "/search/metadata", json=body | {"withExif": True})
+                found = answer["assets"]
+                yield from (_asset(item, visibility) for item in found["items"])
+                page = int(found["nextPage"]) if found.get("nextPage") else None
+
     def trash_days(self) -> int | None:
         """How long the server's trash keeps an asset; None when the trash is off."""
         if not self._call("GET", "/server/features").get("trash"):
@@ -197,3 +211,15 @@ def _explanation(response: httpx.Response) -> str:
     if isinstance(message, list):
         message = "; ".join(str(part) for part in message)
     return (str(message or "").strip() or "no explanation")[:MESSAGE_LENGTH]
+
+
+def _asset(item: dict[str, Any], visibility: Visibility) -> Asset:
+    exif = item.get("exifInfo") or {}
+    size = exif.get("fileSizeInByte")
+    return Asset(
+        id=str(item["id"]),
+        filename=str(item.get("originalFileName") or ""),
+        size=int(size) if size is not None else None,
+        taken_at=datetime.fromisoformat(item["fileCreatedAt"]),
+        visibility=visibility,
+    )

@@ -40,9 +40,11 @@ from immich_icloud_sync.state.errors import StateError
 from immich_icloud_sync.state.store import RUNS_KEPT, StateStore
 from immich_icloud_sync.sync.journal import journaled
 from immich_icloud_sync.sync.lock import AlreadyRunning, one_at_a_time
-from immich_icloud_sync.sync.one_pass import Connect, plan_pass, run_pass
+from immich_icloud_sync.sync.one_pass import Connect, plan_pass, read_pass, run_pass
 from immich_icloud_sync.sync.options import options_from
-from immich_icloud_sync.sync.render import render_plans, render_results
+from immich_icloud_sync.sync.reconciling import adopt as adopt_found
+from immich_icloud_sync.sync.reconciling import compare
+from immich_icloud_sync.sync.render import render_plans, render_reconciliation, render_results
 from immich_icloud_sync.sync.report import AccountPass, outcome
 
 CONFIG_VARIABLE = "IMMICH_ICLOUD_SYNC_CONFIG"
@@ -135,6 +137,7 @@ def _command(args: argparse.Namespace, context: Context) -> int:
         "status": lambda: _status(config, context),
         "trigger": lambda: _trigger(config, context, full=args.full),
         "accept-deletions": lambda: _accept_deletions(config, context),
+        "reconcile": lambda: _reconcile(config, context, adopt=args.adopt),
     }
     return commands[args.command]()
 
@@ -178,6 +181,16 @@ def _parser() -> argparse.ArgumentParser:
         "trigger", parents=[common], help="ask the running daemon for a pass now"
     )
     trigger.add_argument("--full", action="store_true", help=FULL)
+    reconciling = commands.add_parser(
+        "reconcile",
+        parents=[common],
+        help="compare iCloud with Immich without downloading anything, and tell what is missing",
+    )
+    reconciling.add_argument(
+        "--adopt",
+        action="store_true",
+        help="record the photos Immich holds already as imported, for passes to follow them",
+    )
     commands.add_parser(
         "accept-deletions",
         parents=[common],
@@ -302,6 +315,38 @@ def _status(config: Config, context: Context) -> int:
     _say(context, *status_text(runs, read_at=read_at))
     finished = [run for run in runs if run.finished_at is not None]
     return OK if finished and finished[0].outcome == "ok" else FAILED
+
+
+def _reconcile(config: Config, context: Context, *, adopt: bool) -> int:
+    with ExitStack() as stack:
+        clients = _clients(config, context, stack)
+        check = check_server(clients, config.shared_library.target, reading=True)
+        _say(context, f"Immich {check.version} at {config.immich.url}", "")
+        if adopt:
+            stack.enter_context(one_at_a_time(config.data_dir))
+            state = stack.enter_context(StateStore.open(config.state_file))
+        else:
+            state = stack.enter_context(StateStore.snapshot(config.state_file))
+        options = options_from(config, context.now().astimezone().date(), full=True)
+        photos, passes = read_pass(
+            config.accounts,
+            _connect(config, context),
+            state,
+            options,
+            tell=partial(_say, context),
+        )
+        result = compare(photos, clients)
+        target = config.shared_library.target
+        published = str(target) if target.kind != "none" else None
+        adopted = adopt_found(result, state, target=published, now=context.now) if adopt else 0
+    _say(context, "", *render_reconciliation(result).splitlines())
+    unread = [p for p in passes if p.unavailable]
+    _say(context, *render_results(unread).splitlines())
+    if adopt:
+        _say(context, f"Adopted: {adopted}. Passes follow them from now on, without a copy.")
+    else:
+        _say(context, "Nothing was downloaded, and nothing changed.")
+    return FAILED if unread else OK
 
 
 def _accept_deletions(config: Config, context: Context) -> int:
