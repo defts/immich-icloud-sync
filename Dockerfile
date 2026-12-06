@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # The tool and its locked dependencies; the source code stays in the build stage.
 
-FROM python:3.14-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /bin/uv
 ENV UV_PYTHON_DOWNLOADS=0 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 WORKDIR /app
@@ -14,7 +14,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 RUN useradd --system --uid 1000 --user-group --home-dir /data --no-create-home app \
     && mkdir /data /config \
     && chown app:app /data
