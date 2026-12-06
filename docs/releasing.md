@@ -1,7 +1,8 @@
 # Releasing
 
 For the maintainer. A tag `v<version>` publishes everything: the container image to ghcr.io, the
-wheel and sdist to a GitHub release, and the same to PyPI through trusted publishing.
+wheel and sdist to a GitHub release, and the same to PyPI through trusted publishing. PyPI trusts
+the repository's `pypi` environment only, and that environment takes tags `v*` only.
 
 ```mermaid
 flowchart LR
