@@ -288,7 +288,8 @@ A webhook body: `{"event": "session_expired", "account": "bob", "at": "...", "me
   containers, then assertions through their APIs. No Apple account in CI.
 - **Fakes** live in `tests/`. The fake iCloud implements the port. There is no fake Immich: it would
   drift from the real API, which the contract suite checks instead.
-- **Real iCloud**: a manual checklist run before each release, never automated.
+- **Real iCloud**: [a checklist](releasing.md#real-icloud-checklist) run by hand before each
+  release, never automated.
 - **Gates**: `ruff`, strict type checking, `pytest` with full coverage, enforced on `rules`.
 
 ## 11. Relation to the private tool it replaces

@@ -39,6 +39,8 @@ edits, favourites, hiding and, if you turn them on, deletions follow Photos. See
   a daily brake, a delay for personal libraries.
 - **Incremental.** A pass reads what changed since the previous one; a weekly pass reads everything
   again. A pass stopped anywhere is finished by the next, without duplicates.
+- **Takes over.** Photos another tool put in Immich are recognised without downloading anything,
+  and followed from there instead of imported again.
 - **Unattended.** A daemon with an HTTP API, Prometheus metrics, and webhooks when an iCloud
   session expires or a pass fails.
 
@@ -102,18 +104,9 @@ Every command takes `--config`, or reads `$IMMICH_ICLOUD_SYNC_CONFIG`.
 - Photos another tool put in Immich are recognised by their size and name: one it converted or
   recompressed is not.
 
-## Development
+## Contributing
 
-Needs [uv](https://docs.astral.sh/uv/) and GNU Make; the integration tests need Docker.
-
-```sh
-make                                # lint, type check, unit tests with coverage
-make integration                    # contract tests against a throwaway Immich server
-make integration SERVER=noodle      # the same against Noodle Gallery
-make server-down SERVER=immich      # remove a throwaway server
-```
-
-The integration tests create users with a fixed password on the server they are given: never point
-them at a server that matters. No test needs an Apple account.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, how the code is written and tested, and what
+a change brings along. Vulnerabilities are reported privately: [SECURITY.md](SECURITY.md).
 
 This project is independent and not affiliated with Immich, FUTO, Noodle Gallery or Apple.

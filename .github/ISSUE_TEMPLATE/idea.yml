@@ -1,0 +1,17 @@
+name: Idea
+description: Something the tool could do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: >-
+        What you want to see in Immich, and why. The design's non-goals (docs/design.md, §4) say
+        what is out of scope.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How it could work

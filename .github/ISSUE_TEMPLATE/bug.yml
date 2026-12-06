@@ -1,0 +1,36 @@
+name: Bug
+description: Something does not work as the docs say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`immich-icloud-sync --version`, and how it runs: Docker, pipx, uv."
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: Immich or Noodle Gallery, and its version.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `check`
+      description: Secrets are masked; take the Apple IDs out.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The pass that went wrong. Take out names, Apple IDs and anything personal.
+      render: text
