@@ -1,0 +1,57 @@
+# immich-icloud-sync configuration: every setting, with its default when it has one.
+# Reference: docs/configuration.md. `immich-icloud-sync check` shows what it understood.
+# Paths are relative to this file. Secrets are read from a file (*_file) or a variable (*_env).
+
+data_dir = "/data"                  # state and iCloud sessions; default: $XDG_DATA_HOME/immich-icloud-sync
+
+[immich]
+url = "http://immich-server:2283"   # Immich 3.4 or later, or Noodle Gallery
+
+# One [[account]] per Apple account: its photos go to one Immich user.
+[[account]]
+name = "alice"                      # names the account's photos in the state: never rename it
+apple_id = "alice@example.com"
+immich_api_key_file = "secrets/immich_alice"
+
+[[account]]
+name = "bob"
+apple_id = "bob@example.com"
+immich_api_key_env = "IMMICH_API_KEY_BOB"
+
+[import]
+# since = "1 year"                  # or "6 months", "90 days", "2 weeks", or a date: 2026-01-01
+videos = true
+live_photo_videos = true            # the motion of a Live Photo, hidden behind its still
+edited_versions = true              # stacked on the original
+
+[hidden]
+mode = "lock"                       # hidden in Photos: "lock" (the locked folder) or "skip"
+
+[deletions]
+mode = "off"                        # "trash": photos deleted in Photos go to the Immich trash
+window_days = 30                    # a photo imported longer ago is kept
+brake = 200                         # more deletions in a day wait for `accept-deletions`
+personal_delay = "15m"              # a deletion from a personal library waits this long
+
+[shared_library]
+enabled = true                      # false: personal libraries only
+target = "none"                     # "space:Family" (Noodle Gallery), "album:Family", or "none"
+# fallback_owner = "alice"          # gets the photos of a participant without an account here
+
+# Photos from this camera go to `owner`, whoever put them in the Shared Library.
+# [[owner_rule]]
+# make = "Canon"
+# model = "EOS R6"                  # omit for every model of the make
+# owner = "alice"
+
+[schedule]                          # for `daemon`
+interval = "15m"                    # "30s", "15m", "2h", "1d"
+full_scan = "Sun 03:30"             # a weekly pass that reads every photo, in local time; or "off"
+
+[api]                               # for `daemon`
+listen = "127.0.0.1:8787"           # or "off"; beyond this machine, a token is required
+# token_file = "secrets/api_token"
+
+# [[notify]]                        # a webhook, any number of them
+# url = "https://ntfy.example.com/photos"
+# events = ["session_expired", "run_failed", "brake_engaged"]

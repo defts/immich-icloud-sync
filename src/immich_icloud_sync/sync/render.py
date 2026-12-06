@@ -1,0 +1,174 @@
+"""Passes as text: a summary per library, then one line per photo."""
+
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from datetime import datetime
+
+from immich_icloud_sync import PROGRAM
+from immich_icloud_sync.icloud.model import Photo
+from immich_icloud_sync.rules.flags import FlagChange
+from immich_icloud_sync.rules.imports import Action, PlannedImport
+from immich_icloud_sync.sync.report import AccountPass, LibraryPass
+
+UNITS = ("B", "kB", "MB", "GB", "TB")
+WIDTH = max(len(word) for word in [*Action, "imported", "restored", "change"])
+
+
+def render_plans(passes: Sequence[AccountPass]) -> str:
+    """What a pass would do: each library's plan, photo by photo."""
+    blocks = []
+    for account in passes:
+        if account.unavailable is not None:
+            blocks.append([f"{account.account}: not read, {_why(account)}"])
+        for library in account.libraries:
+            rows = [_row(item) for item in library.plan.items]
+            rows += [
+                ("change", *_told(change.photo), flag_changes(change), [])
+                for change in library.to_change
+            ]
+            rows += [
+                ("restore", *_told(item.photo), "shown again in Photos", [])
+                for item in library.restore
+            ]
+            rows += [
+                ("trash", t.taken_at, t.filename, "deleted in Photos", []) for t in library.trash
+            ]
+            rows += [
+                ("keep", k.taken_at, k.filename, "deleted in Photos", [k.reason])
+                for k in library.kept
+            ]
+            rows += [
+                ("skip", *_told(left.photo), "not uploaded", [left.reason])
+                for left in library.plan.skipped
+            ]
+            unreadable = [f"  unreadable: {reason}" for reason in library.unreadable]
+            blocks.append([header(account.account, library), *_table(rows), *unreadable])
+    return "\n".join("\n".join(block) + "\n" for block in blocks)
+
+
+def render_results(passes: Sequence[AccountPass]) -> str:
+    """What a pass did, in one line per library."""
+    lines = []
+    for account in passes:
+        for library in account.libraries:
+            kind = library.plan.library.kind
+            lines.append(f"{account.account}, {kind} library: {', '.join(_results(library))}")
+        if account.unavailable is not None:
+            state = "stopped" if account.libraries else "not read"
+            lines.append(f"{account.account}: {state}, {_why(account)}")
+    if any(library.brake for account in passes for library in account.libraries):
+        lines.append(
+            f"Deletions are held by the brake: accept them with `{PROGRAM} accept-deletions`"
+        )
+    return "".join(f"{text}\n" for text in lines)
+
+
+def _results(library: LibraryPass) -> list[str]:
+    again = len({photo.key for photo, _ in library.failed}) - len(library.given_up)
+    counts = [
+        (library.changed, "changed"),
+        (library.restored, "restored"),
+        (library.trashed, "trashed"),
+        (sum(1 for kept in library.kept if kept.by_brake), "deletions held by the brake"),
+        (library.published, "published"),
+        (library.unpublished, "not published, tried again at the next pass"),
+        (again, "failed, tried again at the next pass"),
+        (len(library.given_up), "failed again, left for the next full read"),
+        (len(library.unreadable), "unreadable"),
+    ]
+    return [f"{library.imported} imported"] + [f"{n} {what}" for n, what in counts if n]
+
+
+def header(account: str, library: LibraryPass) -> str:
+    plan = library.plan
+    actions = Counter(item.action for item in plan.items)
+    parts = [f"{actions[action]} to {action}" for action in Action if actions[action]]
+    if library.to_change:
+        parts.append(f"{len(library.to_change)} to change")
+    if library.restore:
+        parts.append(f"{len(library.restore)} to restore")
+    if library.trash:
+        parts.append(f"{len(library.trash)} to trash")
+    if plan.skipped:
+        parts.append(f"{len(plan.skipped)} skipped")
+    if plan.up_to_date:
+        parts.append(f"{plan.up_to_date} up to date")
+    if plan.size:
+        parts.append(f"{human_size(plan.size)} to upload")
+    return f"{account}, {plan.library.kind} library: {', '.join(parts) or 'nothing to do'}"
+
+
+def progress(word: str, photo: Photo, detail: str) -> str:
+    """One photo as a pass goes: what became of it, when it was taken, its file."""
+    return line(word, photo.taken_at, photo.filename, detail)
+
+
+def line(word: str, taken_at: datetime | None, filename: str, detail: str) -> str:
+    return f"  {word:<{WIDTH}}  {_when(taken_at)}  {filename}  {detail}".rstrip()
+
+
+def _when(taken_at: datetime | None) -> str:
+    return f"{taken_at:%Y-%m-%d %H:%M}" if taken_at else " " * 16
+
+
+def flag_changes(change: FlagChange) -> str:
+    """What a change of flags does, in words."""
+    parts = []
+    if change.favorite is not None:
+        parts.append("favourite" if change.favorite else "no longer favourite")
+    if change.lock:
+        parts.append("hidden: to the locked folder")
+    if change.stays_locked:
+        parts.append("shown again in Photos: stays in the locked folder")
+    return ", ".join(parts)
+
+
+def files(item: PlannedImport) -> str:
+    if item.action is Action.REEDIT:
+        return "edited again in Photos: the new edit on top"
+    if item.action is Action.REVERT:
+        return "edit undone in Photos: the original on top"
+    return ", ".join(role.label for role in item.uploads) or "files already uploaded"
+
+
+def human_size(count: int) -> str:
+    """In decimal units, as file managers show sizes."""
+    exponent = min((len(str(count)) - 1) // 3, len(UNITS) - 1)
+    if exponent == 0:
+        return f"{count} B"
+    return f"{count / 1000**exponent:.1f} {UNITS[exponent]}"
+
+
+def _why(account: AccountPass) -> str:
+    if account.sign_in:
+        return f"{account.unavailable}: sign in with `{PROGRAM} auth {account.account}`"
+    return str(account.unavailable)
+
+
+type Row = tuple[str, datetime | None, str, str, list[str]]  # word, date, file, what, notes
+
+
+def _told(photo: Photo) -> tuple[datetime, str]:
+    return photo.taken_at, photo.filename
+
+
+def _row(item: PlannedImport) -> Row:
+    notes = [f"to {item.owner}"] if item.photo.key.library.kind == "shared" else []
+    if item.photo.favorite:
+        notes.append("favourite")
+    if item.locked:
+        notes.append("locked folder")
+    return (item.action, *_told(item.photo), files(item), notes)
+
+
+def _table(rows: Iterable[Row]) -> list[str]:
+    rows = list(rows)
+    names = max((len(filename) for _, _, filename, _, _ in rows), default=0)
+    width = max((len(text) for _, _, _, text, _ in rows), default=0)
+    return [
+        (
+            f"  {word:<{WIDTH}}  {_when(taken_at)}  "
+            f"{filename:<{names}}  {text:<{width}}  {', '.join(notes)}"
+        ).rstrip()
+        for word, taken_at, filename, text, notes in rows
+    ]

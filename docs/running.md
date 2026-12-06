@@ -1,0 +1,139 @@
+# Running it
+
+The tool runs either as a daemon (`daemon`), or one pass at a time from cron or a systemd timer
+(`run`). One process at a time works on a data directory: a `run` or a `daemon` started while
+another one works there stops at once with an error. `status` and `auth` can run beside it.
+
+## Signing in
+
+```sh
+immich-icloud-sync auth alice
+```
+
+`auth` asks for the Apple password and the two-factor code sent to the account's devices, and
+keeps the session in `data_dir/sessions/<account>`, never the password. Apple ends a session after
+a few weeks: the account is then skipped, `status` and the API say so, the `session_expired`
+webhook goes out once a day until it is signed in again, and the other accounts go on. Run `auth`
+again; the next pass resumes where the account stopped.
+
+## Docker
+
+[examples/compose.yaml](../examples/compose.yaml) runs the daemon next to Immich. The image
+reads `/config/config.toml` and keeps its data in `/data`; set `data_dir = "/data"`.
+
+```sh
+docker build -t immich-icloud-sync .              # from a clone of this repository
+docker compose run --rm icloud-sync auth alice    # once per account
+docker compose up -d icloud-sync
+docker compose exec icloud-sync immich-icloud-sync status
+```
+
+Set `TZ` to your time zone: `full_scan` is in local time. To reach the API from outside the
+container, listen on `0.0.0.0:8787` with a token, and publish the port.
+
+## systemd
+
+As a daemon:
+
+```ini
+[Service]
+ExecStart=/usr/local/bin/immich-icloud-sync daemon --config /etc/immich-icloud-sync/config.toml
+Restart=on-failure
+User=photos
+```
+
+Or one pass at a time, with a timer that starts this service:
+
+```ini
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/immich-icloud-sync run --config /etc/immich-icloud-sync/config.toml
+User=photos
+```
+
+`daemon` stops on `SIGTERM` or `SIGINT`: at once between passes, and during a pass by interrupting
+it; the next pass finishes what it left. `SIGUSR1` asks for a pass now.
+
+## What a pass does
+
+1. Checks the server, each API key and the target.
+2. Reads each personal library, then the Shared Library once, through the first account that sees
+   it: what changed since the previous pass, or every photo the first time and in a full pass.
+3. Imports each new photo into its owner's account: its files, then its stack or its lock. An
+   edit redone in Photos goes on top of its stack, one undone puts the original back on top; the
+   old edits stay below.
+4. Applies the favourites and hiding changed in Photos since the previous pass. A photo hidden
+   later goes to the locked folder, and out of the target; one shown again stays locked, for its
+   owner to unlock in Immich.
+5. Takes out of the trash the photos taken out of Recently Deleted after their files were trashed.
+6. Publishes the new Shared Library photos to the target.
+7. With deletions on, once every library is read, trashes the photos deleted in Photos, under the
+   guards of [the configuration](configuration.md#deletions).
+8. Records the pass in the journal, and posts the webhooks it calls for.
+
+When more deletions than `brake` come in a day, they wait: `status`, the API and the
+`brake_engaged` webhook say so, and `immich-icloud-sync accept-deletions` lets them go at the next
+pass.
+
+A library's place in iCloud's change feed moves on only when every photo of the pass is done: a
+photo that failed is tried again at the next pass. One that fails three passes in a row, a file type
+Immich refuses or a photo deleted in Immich meanwhile, no longer holds its library: it waits for the
+weekly full read, or `run --full`, which plans every photo again. A record the tool cannot read
+is said in the pass's results, and read again at the weekly full read.
+
+## Exit codes
+
+| Code | Means |
+| --- | --- |
+| 0 | Done. For `status`: the last pass went well. |
+| 1 | Something failed: an account could not be read, a photo was not imported, Immich could not be reached. The messages say what. For `status`: the last pass did not go well. |
+| 2 | The command or the configuration is wrong. |
+| 130 | `run` was stopped by hand; the next pass resumes where it stopped. |
+
+## HTTP API
+
+The daemon answers on `[api] listen`, by default `127.0.0.1:8787`. With a token, every endpoint
+but `/healthz` needs `Authorization: Bearer <token>`.
+
+| Method and path | Answer |
+| --- | --- |
+| `GET /healthz` | `ok`, while the daemon runs. |
+| `GET /api/v1/status` | Whether a pass runs; the next pass and full read; the last pass; each account, whether it was read, why not, and when it last was. |
+| `GET /api/v1/runs?limit=20` | The last passes (up to 100), the latest first, with what each library became. |
+| `GET /metrics` | Prometheus metrics. |
+| `POST /api/v1/sync` | Asks for a pass; `{"full": true}` for a full read. A request during a pass queues one more. Answers 202. |
+| `POST /api/v1/deletions/accept` | Lets the deletions the brake holds go at the next pass, as `accept-deletions` does. |
+
+`immich-icloud-sync trigger` sends that request to the daemon of the configuration.
+
+## Metrics
+
+| Metric | Means |
+| --- | --- |
+| `immich_icloud_sync_running` | 1 while a pass runs. |
+| `immich_icloud_sync_next_pass_timestamp_seconds` | When the next pass starts. |
+| `immich_icloud_sync_last_run_timestamp_seconds` | When the last pass ended. |
+| `immich_icloud_sync_last_run_ok` | 1 when the last pass went well. |
+| `immich_icloud_sync_brake_engaged` | 1 while the brake holds deletions. |
+| `immich_icloud_sync_account_readable{account}` | 1 when the last pass read the account. |
+| `immich_icloud_sync_last_run_photos{library,result}` | Photos of each library in the last pass: `planned`, `imported`, `changed`, `failed`, `given_up`, `skipped`, `unreadable`, `published`, `unpublished`, `up_to_date`, `restored`, `trashed`, `held`. |
+
+An alert on `immich_icloud_sync_account_readable == 0` catches an expired session.
+
+## Webhooks
+
+Each `[[notify]]` receives the events it lists, as a JSON `POST`:
+
+```json
+{
+  "event": "session_expired",
+  "account": "bob",
+  "at": "2026-12-06T03:00:00+00:00",
+  "message": "the iCloud session has expired: sign in with `immich-icloud-sync auth bob`"
+}
+```
+
+`run_failed` and `brake_engaged` have `"account": null` and say what happened. Each problem is
+told at once, then at most once a day while it lasts, by `run` from cron as by the daemon; one no
+webhook could hear is told again at the next pass. ntfy, Home Assistant, Apprise and most chat
+tools take such a request; a webhook that cannot be reached is logged and the sync goes on.

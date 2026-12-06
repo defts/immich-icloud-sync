@@ -1,0 +1,3746 @@
+{
+ "about": "Real CloudKit records of a personal iCloud Photos zone, one asset (and its master) per case, anonymised: only the fields the tool reads are kept, plus a few it must ignore; record names, URLs, fingerprints, file names, texts, places and dates are regenerated. A master's record name is the fingerprint of its original, as in iCloud. The content of a file is 'fixture <case> <master|asset> <field prefix>'.",
+ "cases": {
+  "photo": [
+   "00000000-0000-4000-8000-000000000001"
+  ],
+  "located": [
+   "00000000-0000-4000-8000-000000000002"
+  ],
+  "live": [
+   "00000000-0000-4000-8000-000000000003"
+  ],
+  "edited": [
+   "00000000-0000-4000-8000-000000000004"
+  ],
+  "edited_video": [
+   "00000000-0000-4000-8000-000000000005"
+  ],
+  "slow_motion": [
+   "00000000-0000-4000-8000-000000000006"
+  ],
+  "screenshot": [
+   "00000000-0000-4000-8000-000000000007"
+  ],
+  "raw": [
+   "00000000-0000-4000-8000-000000000008"
+  ],
+  "corrected": [
+   "00000000-0000-4000-8000-000000000009"
+  ],
+  "captioned": [
+   "00000000-0000-4000-8000-000000000010"
+  ],
+  "path_caption": [
+   "00000000-0000-4000-8000-000000000011"
+  ],
+  "titled": [
+   "00000000-0000-4000-8000-000000000012"
+  ],
+  "favorite": [
+   "00000000-0000-4000-8000-000000000013"
+  ],
+  "hidden": [
+   "00000000-0000-4000-8000-000000000014"
+  ],
+  "deleted": [
+   "00000000-0000-4000-8000-000000000015"
+  ],
+  "remapped": [
+   "00000000-0000-4000-8000-000000000017"
+  ],
+  "sparse": [
+   "00000000-0000-4000-8000-000000000018"
+  ],
+  "burst": [
+   "00000000-0000-4000-8000-000000000019",
+   "00000000-0000-4000-8000-000000000020"
+  ],
+  "duplicate": [
+   "00000000-0000-4000-8000-000000000021",
+   "00000000-0000-4000-8000-000000000022"
+  ],
+  "shared_by_creator": [
+   "00000000-0000-4000-8000-000000000023"
+  ],
+  "shared_by_member": [
+   "00000000-0000-4000-8000-000000000024"
+  ],
+  "shared_camera": [
+   "00000000-0000-4000-8000-000000000025"
+  ]
+ },
+ "masters": [
+  {
+   "recordName": "ATkRhOX9BuITulV0DoQgyUOips3R",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDEuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1793696400000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 33,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AfxmoSl5EfJlNDlecjQNa/lfPmWY",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 311,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AfxmoSl5EfJlNDlecjQNa/lfPmWY",
+      "size": 33,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000002/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 553,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 32,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "ATkRhOX9BuITulV0DoQgyUOips3R",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 1080,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "ATkRhOX9BuITulV0DoQgyUOips3R",
+      "size": 32,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000001/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 1920,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AV6WnyidWRfbBwB26Yhf65iZ4CxC",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDIuSEVJQw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1793782800000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 35,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "ASLP+NYHloqYMJgzTULnoWoEaUs6",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "ASLP+NYHloqYMJgzTULnoWoEaUs6",
+      "size": 35,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000004/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 34,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AV6WnyidWRfbBwB26Yhf65iZ4CxC",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 3024,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AV6WnyidWRfbBwB26Yhf65iZ4CxC",
+      "size": 34,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000003/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 4032,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AQiLcDxVWzEu+n3NaPWwz9lOi3ln",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDMuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1793869200000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 32,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "Ac9nvW2y+qG5f8+isf194M+/qkMx",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "Ac9nvW2y+qG5f8+isf194M+/qkMx",
+      "size": 32,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000007/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 31,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AQiLcDxVWzEu+n3NaPWwz9lOi3ln",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 3024,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AQiLcDxVWzEu+n3NaPWwz9lOi3ln",
+      "size": 31,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000005/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalVidComplFileSize": {
+     "value": 39,
+     "type": "INT64"
+    },
+    "resOriginalVidComplFileType": {
+     "value": "com.apple.quicktime-movie",
+     "type": "STRING"
+    },
+    "resOriginalVidComplFingerprint": {
+     "value": "AWS/GBoNlV6mPUx21qgj+w8UjedN",
+     "type": "STRING"
+    },
+    "resOriginalVidComplHeight": {
+     "value": 1308,
+     "type": "INT64"
+    },
+    "resOriginalVidComplRes": {
+     "value": {
+      "fileChecksum": "AWS/GBoNlV6mPUx21qgj+w8UjedN",
+      "size": 39,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000006/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalVidComplWidth": {
+     "value": 980,
+     "type": "INT64"
+    },
+    "resOriginalWidth": {
+     "value": 4032,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AZm8gqbnz2kjkJcSWjS+BrXGvIyH",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDQuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1793955600000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 34,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "Ac4rWM9hsSPLZWJqHscsd4NnY1oB",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 415,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "Ac4rWM9hsSPLZWJqHscsd4NnY1oB",
+      "size": 34,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000009/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 415,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 33,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AZm8gqbnz2kjkJcSWjS+BrXGvIyH",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 1280,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AZm8gqbnz2kjkJcSWjS+BrXGvIyH",
+      "size": 33,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000008/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 1280,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AZR/yD+EjcRdceUG+1Al5NdKJ0ZP",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDUuTVA0",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.mpeg-4",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794042000000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 40,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AdwGRu/2e8tH6p95gs5IJNpc+CwL",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 282,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AdwGRu/2e8tH6p95gs5IJNpc+CwL",
+      "size": 40,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000013/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 612,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 39,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.mpeg-4",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AZR/yD+EjcRdceUG+1Al5NdKJ0ZP",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 886,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AZR/yD+EjcRdceUG+1Al5NdKJ0ZP",
+      "size": 39,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000012/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 1920,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AXGDMjQPeEgfliPS1mHN7Kb4pLtO",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDYuTU9W",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "com.apple.quicktime-movie",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794128400000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 39,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AZ7mD/1wk2Usu8fmqSwWJCgFpKBX",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 553,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AZ7mD/1wk2Usu8fmqSwWJCgFpKBX",
+      "size": 39,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000018/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 311,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 38,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "com.apple.quicktime-movie",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AXGDMjQPeEgfliPS1mHN7Kb4pLtO",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 1280,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AXGDMjQPeEgfliPS1mHN7Kb4pLtO",
+      "size": 38,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000017/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 720,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AR1TqpQ9p2JuqORlgTJMRNTb46jY",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDcuUE5H",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.png",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794214800000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 38,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AXfG75ICiX0NF2K4f17EQ0PcFdjz",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 553,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AXfG75ICiX0NF2K4f17EQ0PcFdjz",
+      "size": 38,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000021/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 312,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 37,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.png",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AR1TqpQ9p2JuqORlgTJMRNTb46jY",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 1136,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AR1TqpQ9p2JuqORlgTJMRNTb46jY",
+      "size": 37,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000020/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 640,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "Acbgf3D2ZDmxS/iHwRhnD5Samiz6",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDguRE5H",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "com.adobe.raw-image",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794301200000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGFullFileSize": {
+     "value": 30,
+     "type": "INT64"
+    },
+    "resJPEGFullFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGFullFingerprint": {
+     "value": "Af7ey8rckz+KGlHHfsktKivEloNT",
+     "type": "STRING"
+    },
+    "resJPEGFullHeight": {
+     "value": 6048,
+     "type": "INT64"
+    },
+    "resJPEGFullRes": {
+     "value": {
+      "fileChecksum": "Af7ey8rckz+KGlHHfsktKivEloNT",
+      "size": 30,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000023/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGFullWidth": {
+     "value": 8064,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 31,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "ASIiCu3JZn7KfYT007/eGcykNFJH",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "ASIiCu3JZn7KfYT007/eGcykNFJH",
+      "size": 31,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000024/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 30,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "com.adobe.raw-image",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "Acbgf3D2ZDmxS/iHwRhnD5Samiz6",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 6048,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "Acbgf3D2ZDmxS/iHwRhnD5Samiz6",
+      "size": 30,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000022/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 8064,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AUM5h0MGRaHhuHQA7ahc0rnn/y+T",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMDkuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1701283576000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 37,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AVMPYx8Q9i3QLpwsWFUIzxF3Amf9",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 339,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AVMPYx8Q9i3QLpwsWFUIzxF3Amf9",
+      "size": 37,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000028/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 509,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 36,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AUM5h0MGRaHhuHQA7ahc0rnn/y+T",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 1365,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AUM5h0MGRaHhuHQA7ahc0rnn/y+T",
+      "size": 36,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000027/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 2048,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AW1xEf4zvn7t+ZOpHXljW25VpfK2",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTAuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794474000000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 37,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AWa1L7nutasQQkUq1TUaSjldGdgu",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AWa1L7nutasQQkUq1TUaSjldGdgu",
+      "size": 37,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000030/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 36,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AW1xEf4zvn7t+ZOpHXljW25VpfK2",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 2560,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AW1xEf4zvn7t+ZOpHXljW25VpfK2",
+      "size": 36,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000029/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 1920,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "Aew4BZheIxHLA2x5mZUo/fffPPfo",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTEuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794560400000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 40,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AS+RgnS+Dwt/EMmjs0BgUiA4jQ/S",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AS+RgnS+Dwt/EMmjs0BgUiA4jQ/S",
+      "size": 40,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000032/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 39,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "Aew4BZheIxHLA2x5mZUo/fffPPfo",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 4000,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "Aew4BZheIxHLA2x5mZUo/fffPPfo",
+      "size": 39,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000031/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 3000,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AWS3aK1n3E3FJRmJc0pjBl02n5Vb",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTIuTVA0",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.mpeg-4",
+     "type": "STRING"
+    },
+    "originalCreationDate": {
+     "value": 1794646800000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 34,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AeNxFmZMnQjloU0K+IDVsuFq9GGQ",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 311,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AeNxFmZMnQjloU0K+IDVsuFq9GGQ",
+      "size": 34,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000034/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 553,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 33,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.mpeg-4",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AWS3aK1n3E3FJRmJc0pjBl02n5Vb",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 1080,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AWS3aK1n3E3FJRmJc0pjBl02n5Vb",
+      "size": 33,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000033/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 1920,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AXYmyG7DwRVZtcoSDQ8bzvf2aLNe",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTMuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794733200000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 36,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "Ae6pYEG7NaIWQleRgvmAAwAQBZTf",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 509,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "Ae6pYEG7NaIWQleRgvmAAwAQBZTf",
+      "size": 36,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000036/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 339,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 35,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AXYmyG7DwRVZtcoSDQ8bzvf2aLNe",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 5616,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AXYmyG7DwRVZtcoSDQ8bzvf2aLNe",
+      "size": 35,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000035/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 3744,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AW0skuPnkS97dWNqaKyqB4PZEcPS",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTQuSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794819600000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 34,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AToc/4YG7EOkoVHbBMSKdKndaDaz",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AToc/4YG7EOkoVHbBMSKdKndaDaz",
+      "size": 34,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000040/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 33,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AW0skuPnkS97dWNqaKyqB4PZEcPS",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 2448,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AW0skuPnkS97dWNqaKyqB4PZEcPS",
+      "size": 33,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000039/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 3264,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AZrcmVvxhlWEKaXKfO/VkqT0l2Jn",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTUuUE5H",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "isDeleted": {
+     "value": 1,
+     "type": "INT64"
+    },
+    "itemType": {
+     "value": "public.png",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794906000000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 35,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AZXI687OJM/cLHGM4EUGd585Ktil",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 612,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AZXI687OJM/cLHGM4EUGd585Ktil",
+      "size": 35,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000042/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 281,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 34,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.png",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AZrcmVvxhlWEKaXKfO/VkqT0l2Jn",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 2622,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AZrcmVvxhlWEKaXKfO/VkqT0l2Jn",
+      "size": 34,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000041/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 1206,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AXdQ+cIxvSs5ZtRgdPy12LiEyskE",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTYuSEVJQw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1794992400000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 36,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "Aexm0vXVZ9q3jab8cLCLPmnUaHiL",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "Aexm0vXVZ9q3jab8cLCLPmnUaHiL",
+      "size": 36,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000044/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 35,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AXdQ+cIxvSs5ZtRgdPy12LiEyskE",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 3024,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AXdQ+cIxvSs5ZtRgdPy12LiEyskE",
+      "size": 35,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000043/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 4032,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AVM7+iMpslJc+ELCzBSOjIXVUwXr",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTguSlBH",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1795165200000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 33,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AWpt7bUV80HE1Hx6Tbb14tW9pPSd",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AWpt7bUV80HE1Hx6Tbb14tW9pPSd",
+      "size": 33,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000046/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 32,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AVM7+iMpslJc+ELCzBSOjIXVUwXr",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 3024,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AVM7+iMpslJc+ELCzBSOjIXVUwXr",
+      "size": 32,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000045/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 4032,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AWxrOV01dQBgSXWlOkwibp8vZgq/",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMTkuSEVJQw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1795251600000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 37,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AQJyTMP3oU2rb315/9XY4MMuei5g",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AQJyTMP3oU2rb315/9XY4MMuei5g",
+      "size": 37,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000050/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 36,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AWxrOV01dQBgSXWlOkwibp8vZgq/",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 3024,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AWxrOV01dQBgSXWlOkwibp8vZgq/",
+      "size": 36,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000049/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 4032,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AXpE2hV38TOfaPSWtOaoBXxImyDP",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMjAuSEVJQw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1795338000000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 45,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "ATwMQ7Oj3tCHjLdEUmX6sa4Wwy5z",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "ATwMQ7Oj3tCHjLdEUmX6sa4Wwy5z",
+      "size": 45,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000056/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 44,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AXpE2hV38TOfaPSWtOaoBXxImyDP",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 4032,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AXpE2hV38TOfaPSWtOaoBXxImyDP",
+      "size": 44,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000055/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 3024,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AR1nEtP6sJIn78pO6brjW9u00TyW",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMjEuSEVJQw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVBcHBsZV1pUGhvbmUgMTUgUHJvCA8bJi0wMzg9Q0kAAAAAAAABAQAAAAAAAAALAAAAAAAAAAAAAAAAAAAAVw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1795424400000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 44,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "ARpLEypdv0TVRA3WcMk41zFjioum",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "ARpLEypdv0TVRA3WcMk41zFjioum",
+      "size": 44,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000058/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 43,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AR1nEtP6sJIn78pO6brjW9u00TyW",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 3162,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AR1nEtP6sJIn78pO6brjW9u00TyW",
+      "size": 43,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000057/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 4216,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "AS7tv/cY5ctREJY0pIxF9naM/wVU",
+   "recordType": "CPLMaster",
+   "fields": {
+    "filenameEnc": {
+     "value": "SU1HXzAwMjIuSEVJQw==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "itemType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "mediaMetaDataEnc": {
+     "value": "YnBsaXN0MDDTAQIDBAUGW1BpeGVsSGVpZ2h0WlBpeGVsV2lkdGhWe1RJRkZ9EQvQEQ/A0gcICQpUTWFrZVVNb2RlbFVDYW5vblZFT1MgUjYIDxsmLTAzOD1DSQAAAAAAAAEBAAAAAAAAAAsAAAAAAAAAAAAAAAAAAABQ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "originalCreationDate": {
+     "value": 1795510800000,
+     "type": "TIMESTAMP"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 41,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AVPKdf8AHjj/fUXAKp7of0O/uwhB",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AVPKdf8AHjj/fUXAKp7of0O/uwhB",
+      "size": 41,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000060/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "resOriginalFileSize": {
+     "value": 40,
+     "type": "INT64"
+    },
+    "resOriginalFileType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "resOriginalFingerprint": {
+     "value": "AS7tv/cY5ctREJY0pIxF9naM/wVU",
+     "type": "STRING"
+    },
+    "resOriginalHeight": {
+     "value": 6048,
+     "type": "INT64"
+    },
+    "resOriginalRes": {
+     "value": {
+      "fileChecksum": "AS7tv/cY5ctREJY0pIxF9naM/wVU",
+      "size": 40,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000059/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resOriginalWidth": {
+     "value": 8064,
+     "type": "INT64"
+    }
+   }
+  }
+ ],
+ "assets": [
+  {
+   "recordName": "00000000-0000-4000-8000-000000000001",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1825176992819,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1793696400000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "ATkRhOX9BuITulV0DoQgyUOips3R",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000002",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1805915972277,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1793782800000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASG4hllK9PSNAAl87ZFocrCMAAAAAAAAAADNByE2VyAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AV6WnyidWRfbBwB26Yhf65iZ4CxC",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000003",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1978021742667,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1793869200000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 2,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASG5CWu5jICNAAmFHrhR64iMAAAAAAAAAADNByE4+iAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AQiLcDxVWzEu+n3NaPWwz9lOi3ln",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000004",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1793955616705,
+     "type": "TIMESTAMP"
+    },
+    "adjustmentType": {
+     "value": "com.apple.photo",
+     "type": "STRING"
+    },
+    "assetDate": {
+     "value": 1793955600000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AZm8gqbnz2kjkJcSWjS+BrXGvIyH",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "resJPEGFullFileSize": {
+     "value": 32,
+     "type": "INT64"
+    },
+    "resJPEGFullFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGFullFingerprint": {
+     "value": "AdPDt8KjK5nh91Q3FqjJ9jLTwMZF",
+     "type": "STRING"
+    },
+    "resJPEGFullHeight": {
+     "value": 1280,
+     "type": "INT64"
+    },
+    "resJPEGFullRes": {
+     "value": {
+      "fileChecksum": "AdPDt8KjK5nh91Q3FqjJ9jLTwMZF",
+      "size": 32,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000010/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGFullWidth": {
+     "value": 1280,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 33,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "ATR8MZRbzCQpymKThMDmefBEA8H+",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 415,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "ATR8MZRbzCQpymKThMDmefBEA8H+",
+      "size": 33,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000011/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 415,
+     "type": "INT64"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 4,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000005",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1794042022903,
+     "type": "TIMESTAMP"
+    },
+    "adjustmentType": {
+     "value": "com.apple.photo",
+     "type": "STRING"
+    },
+    "assetDate": {
+     "value": 1794042000000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 102,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AZR/yD+EjcRdceUG+1Al5NdKJ0ZP",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "resJPEGFullFileSize": {
+     "value": 38,
+     "type": "INT64"
+    },
+    "resJPEGFullFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGFullFingerprint": {
+     "value": "AaNrZzWtgS72uQ6Nyqc/fQWjy+7t",
+     "type": "STRING"
+    },
+    "resJPEGFullHeight": {
+     "value": 886,
+     "type": "INT64"
+    },
+    "resJPEGFullRes": {
+     "value": {
+      "fileChecksum": "AaNrZzWtgS72uQ6Nyqc/fQWjy+7t",
+      "size": 38,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000014/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGFullWidth": {
+     "value": 1920,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 39,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AcVZG4k/9VEPba9KoQYaIdaVlHQH",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 282,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AcVZG4k/9VEPba9KoQYaIdaVlHQH",
+      "size": 39,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000016/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 612,
+     "type": "INT64"
+    },
+    "resVidFullFileSize": {
+     "value": 37,
+     "type": "INT64"
+    },
+    "resVidFullFileType": {
+     "value": "com.apple.quicktime-movie",
+     "type": "STRING"
+    },
+    "resVidFullFingerprint": {
+     "value": "AeIGmo5ul4qxJiR4zhbAgkDWATtU",
+     "type": "STRING"
+    },
+    "resVidFullHeight": {
+     "value": 886,
+     "type": "INT64"
+    },
+    "resVidFullRes": {
+     "value": {
+      "fileChecksum": "AeIGmo5ul4qxJiR4zhbAgkDWATtU",
+      "size": 37,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000015/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resVidFullWidth": {
+     "value": 1920,
+     "type": "INT64"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 5,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000006",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1986296624995,
+     "type": "TIMESTAMP"
+    },
+    "adjustmentType": {
+     "value": "com.apple.video.slomo",
+     "type": "STRING"
+    },
+    "assetDate": {
+     "value": 1794128400000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 100,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AXGDMjQPeEgfliPS1mHN7Kb4pLtO",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 38,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "Abs0EhwIE/k5t02/dN1sZvm47WK1",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 553,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "Abs0EhwIE/k5t02/dN1sZvm47WK1",
+      "size": 38,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000019/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 311,
+     "type": "INT64"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 1,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000007",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1974883241164,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794214800000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 3,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AR1TqpQ9p2JuqORlgTJMRNTb46jY",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000008",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1794301200261,
+     "type": "TIMESTAMP"
+    },
+    "adjustmentType": {
+     "value": "com.apple.photo",
+     "type": "STRING"
+    },
+    "assetDate": {
+     "value": 1794301200000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASG7mMfigkSNAAmuFHrhR7CMAAAAAAAAAADNByFGKSAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "Acbgf3D2ZDmxS/iHwRhnD5Samiz6",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "resJPEGFullFileSize": {
+     "value": 29,
+     "type": "INT64"
+    },
+    "resJPEGFullFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGFullFingerprint": {
+     "value": "AZHmiFNhOnhTjUi2jzKyPeUgNJL/",
+     "type": "STRING"
+    },
+    "resJPEGFullHeight": {
+     "value": 6048,
+     "type": "INT64"
+    },
+    "resJPEGFullRes": {
+     "value": {
+      "fileChecksum": "AZHmiFNhOnhTjUi2jzKyPeUgNJL/",
+      "size": 29,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000025/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGFullWidth": {
+     "value": 8064,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 30,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "Aeo5PSjecrgopwqba5/L9o0hG3UU",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 360,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "Aeo5PSjecrgopwqba5/L9o0hG3UU",
+      "size": 30,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000026/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 480,
+     "type": "INT64"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 7,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000009",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1893059748486,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794387600000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AUM5h0MGRaHhuHQA7ahc0rnn/y+T",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000010",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 2169012257656,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794474000000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "extendedDescEnc": {
+     "value": "RmlyZXdvcmtzIG92ZXIgdGhlIHJpdmVy",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASG8nuy/sVyNAAm+dsi0OViMAAAAAAAAAADNByFLbyAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AW1xEf4zvn7t+ZOpHXljW25VpfK2",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 3,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000011",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1921867895395,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794560400000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "extendedDescEnc": {
+     "value": "RENJTVwxMDBHT1BST1xHMDAxMDAwMS5KUEc=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "Aew4BZheIxHLA2x5mZUo/fffPPfo",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000012",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1921946034183,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794646800000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "captionEnc": {
+     "value": "U3VtbWVyIGV2ZW5pbmc=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "extendedDescEnc": {
+     "value": "RmlyZXdvcmtzIG92ZXIgdGhlIHJpdmVy",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AWS3aK1n3E3FJRmJc0pjBl02n5Vb",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000013",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1817818054463,
+     "type": "TIMESTAMP"
+    },
+    "adjustmentType": {
+     "value": "com.apple.photo",
+     "type": "STRING"
+    },
+    "assetDate": {
+     "value": 1794733200000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 1,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AXYmyG7DwRVZtcoSDQ8bzvf2aLNe",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "resJPEGFullFileSize": {
+     "value": 34,
+     "type": "INT64"
+    },
+    "resJPEGFullFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGFullFingerprint": {
+     "value": "AWsc100XE314rDtgDZtW/I9hjbQE",
+     "type": "STRING"
+    },
+    "resJPEGFullHeight": {
+     "value": 2643,
+     "type": "INT64"
+    },
+    "resJPEGFullRes": {
+     "value": {
+      "fileChecksum": "AWsc100XE314rDtgDZtW/I9hjbQE",
+      "size": 34,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000037/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGFullWidth": {
+     "value": 2643,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 35,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AZsFxehRNGIYU4g+zDmEG9+hSMNe",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 415,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AZsFxehRNGIYU4g+zDmEG9+hSMNe",
+      "size": 35,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000038/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 415,
+     "type": "INT64"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 20,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000014",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 2018452819746,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794819600000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 1,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASG+qzZ6D5SNAAnfO2RaHKyMAAAAAAAAAADNByFV+yAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AW0skuPnkS97dWNqaKyqB4PZEcPS",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000015",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1794906000799,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794906000000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isDeleted": {
+     "value": 1,
+     "type": "INT64"
+    },
+    "isExpunged": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AZrcmVvxhlWEKaXKfO/VkqT0l2Jn",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 1,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000017",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1795040226391,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1794992400000,
+     "type": "TIMESTAMP"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASG/sVtXPqyNAAnvnbItDliMAAAAAAAAAADNByFbQSAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AXdQ+cIxvSs5ZtRgdPy12LiEyskE",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "remappedRef": {
+     "value": {
+      "recordName": "00000000-0000-4000-8000-000000000016",
+      "action": "NONE",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000018",
+   "recordType": "CPLAsset",
+   "fields": {
+    "assetDate": {
+     "value": 1795078800000,
+     "type": "TIMESTAMP"
+    },
+    "isSparsePrivateRecord": {
+     "value": 1,
+     "type": "INT64"
+    },
+    "linkedShareRecordName": {
+     "value": "00000000-0000-4000-8000-000000000018",
+     "type": "STRING"
+    },
+    "linkedShareZoneName": {
+     "value": "SharedSync-00000000-0000-4000-8000-000000000000",
+     "type": "STRING"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000019",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1984127674146,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1795165200000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 2,
+     "type": "INT64"
+    },
+    "burstId": {
+     "value": "00000000-0000-4000-9000-000000000018",
+     "type": "STRING"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASHAt4A0bciNAAoAAAAAAACMAAAAAAAAAADNByFghyAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AVM7+iMpslJc+ELCzBSOjIXVUwXr",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 1,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000020",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1984203710453,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1795165200000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 16,
+     "type": "INT64"
+    },
+    "burstId": {
+     "value": "00000000-0000-4000-9000-000000000018",
+     "type": "STRING"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASHAt4A0bciNAAoAAAAAAACMAAAAAAAAAADNByFghyAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AVM7+iMpslJc+ELCzBSOjIXVUwXr",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000021",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1795251600189,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1795251600000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASHBOpKjBVSNAAoIMSbpeNiMAAAAAAAAAADNByFjKiAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AWxrOV01dQBgSXWlOkwibp8vZgq/",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 8,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000022",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1795261384508,
+     "type": "TIMESTAMP"
+    },
+    "adjustmentType": {
+     "value": "com.apple.photo",
+     "type": "STRING"
+    },
+    "assetDate": {
+     "value": 1795251600000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASHBOpKjBVSNAAoIMSbpeNiMAAAAAAAAAADNByFjKiAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AWxrOV01dQBgSXWlOkwibp8vZgq/",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "PrimarySync",
+       "ownerRecordName": "_00000000000000000000000000000000",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "resJPEGFullFileSize": {
+     "value": 35,
+     "type": "INT64"
+    },
+    "resJPEGFullFileType": {
+     "value": "public.heic",
+     "type": "STRING"
+    },
+    "resJPEGFullFingerprint": {
+     "value": "ASXHjD3QvUtrCA1tt0euXKD3DffY",
+     "type": "STRING"
+    },
+    "resJPEGFullHeight": {
+     "value": 2087,
+     "type": "INT64"
+    },
+    "resJPEGFullRes": {
+     "value": {
+      "fileChecksum": "ASXHjD3QvUtrCA1tt0euXKD3DffY",
+      "size": 35,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000053/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGFullWidth": {
+     "value": 2087,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileSize": {
+     "value": 36,
+     "type": "INT64"
+    },
+    "resJPEGThumbFileType": {
+     "value": "public.jpeg",
+     "type": "STRING"
+    },
+    "resJPEGThumbFingerprint": {
+     "value": "AQHKaejbDVmJYZFyrfA20g7BGUe0",
+     "type": "STRING"
+    },
+    "resJPEGThumbHeight": {
+     "value": 414,
+     "type": "INT64"
+    },
+    "resJPEGThumbRes": {
+     "value": {
+      "fileChecksum": "AQHKaejbDVmJYZFyrfA20g7BGUe0",
+      "size": 36,
+      "wrappingKey": "AAAAAAAAAAAAAAAAAAAAAA==",
+      "referenceChecksum": "AQAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "downloadURL": "https://cvws.icloud-content.test/B/000054/${f}?o=fixture"
+     },
+     "type": "ASSETID"
+    },
+    "resJPEGThumbWidth": {
+     "value": 414,
+     "type": "INT64"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 7200,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "viewCount": {
+     "value": 5,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000023",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1795338000129,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1795338000000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "contributors": {
+     "value": [
+      {
+       "recordName": "_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "action": "NONE",
+       "zoneID": {
+        "zoneName": "_defaultZone",
+        "ownerRecordName": "_00000000000000000000000000000000"
+       }
+      }
+     ],
+     "type": "REFERENCE_LIST"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASHBvaURnOSNAAoQYk3S8ayMAAAAAAAAAADNByFlzSAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AXpE2hV38TOfaPSWtOaoBXxImyDP",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "SharedSync-00000000-0000-4000-8000-000000000000",
+       "ownerRecordName": "_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000024",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1795424400197,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1795424400000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "contributors": {
+     "value": [
+      {
+       "recordName": "_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "action": "NONE",
+       "zoneID": {
+        "zoneName": "_defaultZone",
+        "ownerRecordName": "_00000000000000000000000000000000"
+       }
+      }
+     ],
+     "type": "REFERENCE_LIST"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASHCQLeANHCNAAoYk3S8aoCMAAAAAAAAAADNByFocCAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AR1nEtP6sJIn78pO6brjW9u00TyW",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "SharedSync-00000000-0000-4000-8000-000000000000",
+       "ownerRecordName": "_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  },
+  {
+   "recordName": "00000000-0000-4000-8000-000000000025",
+   "recordType": "CPLAsset",
+   "fields": {
+    "addedDate": {
+     "value": 1795510800156,
+     "type": "TIMESTAMP"
+    },
+    "assetDate": {
+     "value": 1795510800000,
+     "type": "TIMESTAMP"
+    },
+    "assetSubtypeV2": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "burstFlags": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "contributors": {
+     "value": [
+      {
+       "recordName": "_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "action": "NONE",
+       "zoneID": {
+        "zoneName": "_defaultZone",
+        "ownerRecordName": "_00000000000000000000000000000000"
+       }
+      }
+     ],
+     "type": "REFERENCE_LIST"
+    },
+    "isFavorite": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "isHidden": {
+     "value": 0,
+     "type": "INT64"
+    },
+    "keywordsEnc": {
+     "value": "YnBsaXN0MDCgCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "locationEnc": {
+     "value": "YnBsaXN0MDDYAQIDBAUGBwgJCgsMDQ4PEFNhbHRWY291cnNlV2hvcnpBY2NTbGF0U2xvblVzcGVlZFl0aW1lc3RhbXBXdmVydEFjYyNAQYAAAAAAACO/8AAAAAAAACNAFAAAAAAAACNASHCw8nuy/yNAAogxJul41SMAAAAAAAAAADNByFrEyAAAACNACAAAAAAAAAgZHSQsMDQ6RExVXmdweYKLAAAAAAAAAQEAAAAAAAAAEQAAAAAAAAAAAAAAAAAAAJQ=",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "masterRef": {
+     "value": {
+      "recordName": "AS7tv/cY5ctREJY0pIxF9naM/wVU",
+      "action": "DELETE_SELF",
+      "zoneID": {
+       "zoneName": "SharedSync-00000000-0000-4000-8000-000000000000",
+       "ownerRecordName": "_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "zoneType": "REGULAR_CUSTOM_ZONE"
+      }
+     },
+     "type": "REFERENCE"
+    },
+    "timeZoneNameEnc": {
+     "value": "RXVyb3BlL0Jlcmxpbg==",
+     "type": "ENCRYPTED_BYTES"
+    },
+    "timeZoneOffset": {
+     "value": 3600,
+     "type": "INT64"
+    },
+    "trashReason": {
+     "value": 0,
+     "type": "INT64"
+    }
+   }
+  }
+ ]
+}

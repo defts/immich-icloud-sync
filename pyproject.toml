@@ -1,0 +1,112 @@
+[project]
+name = "immich-icloud-sync"
+version = "0.1.0.dev0"
+description = "One-way sync from iCloud Photos to Immich and Noodle Gallery, built around the iCloud Shared Photo Library."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "httpx>=0.28",
+    "pydantic>=2.11",
+    "pyicloud>=2026.11.2,<2027",
+]
+
+[project.scripts]
+immich-icloud-sync = "immich_icloud_sync.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "coverage>=7.10",
+    "mypy>=2.4",
+    "pytest>=9",
+    "ruff>=0.17",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "A",    # builtins shadowing
+    "ARG",  # unused arguments
+    "B",    # bugbear
+    "C4",   # comprehensions
+    "DTZ",  # naive datetimes
+    "E",    # pycodestyle errors
+    "ERA",  # commented-out code
+    "F",    # pyflakes
+    "FBT",  # boolean positional arguments
+    "I",    # import order
+    "N",    # naming
+    "PL",   # pylint
+    "PLR0917",  # positional arguments
+    "PT",   # pytest style
+    "PTH",  # pathlib
+    "RET",  # returns
+    "RUF",  # ruff
+    "S",    # bandit
+    "SIM",  # simplifications
+    "T20",  # print
+    "TRY",  # exceptions
+    "UP",   # pyupgrade
+    "W",    # pycodestyle warnings
+]
+ignore = [
+    "N818",     # a subclass of a ...Error names the situation: ImmichRefused, ImmichUnreachable
+    "PLR0913",  # long signatures are keyword-only: PLR0917 limits the positional arguments
+    "TRY003",   # messages are written where the error is raised, on purpose
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "PLR2004",  # literal values are the point of a test
+    "S101",     # assert
+    "S105",     # sync tokens and test keys are not passwords
+]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pyicloud", "pyicloud.*"]
+follow_untyped_imports = true  # annotated, but ships no py.typed marker
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not integration"]
+testpaths = ["tests"]
+markers = ["integration: needs a real Immich or Noodle Gallery server (make integration)"]
+filterwarnings = ["error"]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+source = ["immich_icloud_sync"]
+omit = ["*/__main__.py"]  # run by a subprocess in tests/test_cli.py
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "^\\s*\\.\\.\\.$",
+]

@@ -1,0 +1,24 @@
+# immich-icloud-sync next to Immich. Put it in Immich's compose.yaml, or next to it on the same
+# network, so that `url = "http://immich-server:2283"` reaches the server.
+#
+#   ./icloud-sync/config.toml         the configuration, with data_dir = "/data"
+#   ./icloud-sync/secrets/            one file per Immich API key
+#
+# Sign each account in once, then start the daemon:
+#   docker compose run --rm icloud-sync auth alice
+#   docker compose up -d icloud-sync
+services:
+  icloud-sync:
+    image: immich-icloud-sync  # built with: docker build -t immich-icloud-sync <this repository>
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Paris  # the zone of schedule.full_scan
+    volumes:
+      - ./icloud-sync:/config:ro
+      - icloud-sync-data:/data
+    # The API outside the container needs [api] listen = "0.0.0.0:8787" and a token:
+    # ports:
+    #   - "127.0.0.1:8787:8787"
+
+volumes:
+  icloud-sync-data:
