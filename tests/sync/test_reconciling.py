@@ -32,12 +32,8 @@ def test_photos_found_are_recorded_as_imported_where_they_are(state: StateStore)
 
     assert adopted == 2
     first = state.imports(ALICE)["R0001"]
-    assert (first.owner, first.files, first.done, first.favorite) == (
-        "alice",
-        {Role.ORIGINAL: "o1"},
-        True,
-        True,
-    )
+    assert (first.owner, first.files, first.done) == ("alice", {Role.ORIGINAL: "o1"}, True)
+    assert not first.favorite  # not applied yet: the next pass applies the favourite of Photos
     assert first.fingerprints == {Role.ORIGINAL: live.resource(Role.ORIGINAL).fingerprint}
     second = state.imports(SHARED)["R0002"]
     assert (second.owner, second.hidden) == (

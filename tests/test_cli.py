@@ -484,9 +484,9 @@ def held(photo_: Photo, role: Role = Role.ORIGINAL, *, name: str | None = None) 
 
 
 def reconciled() -> tuple[AssetsStub, dict[str, FakeICloud]]:
-    """Alice's Live Photo is in Immich but its edit, her photo 2 is not; Bob's photo 3 is in
-    Alice's account, and Alice has an asset of her own."""
-    live, kept = photo(1, roles=LIVE), photo(3, library=BOB)
+    """Alice's Live Photo, a favourite, is in Immich but its edit, her photo 2 is not; Bob's
+    photo 3 is in Alice's account, and Alice has an asset of her own."""
+    live, kept = photo(1, roles=LIVE, favorite=True), photo(3, library=BOB)
     immich = assets_server(KEYS, READING)
     immich.held["secret-alice"] = [
         held(live),
@@ -543,6 +543,7 @@ def test_after_adopting_a_run_adds_only_what_immich_lacks(tmp_path: Path) -> Non
     assert "bob, personal library: 1 up to date" in result.out.splitlines()
     assert [upload["file"] for upload in immich.uploads] == ["IMG_E0001.HEIC", "IMG_0002.HEIC"]
     assert immich.stacks == [["asset-IMG_E0001.HEIC", "held-IMG_0001.HEIC"]]
+    assert {"ids": ["held-IMG_0001.HEIC"], "isFavorite": True} in immich.updates
 
 
 def test_adopted_shared_photos_count_as_published(tmp_path: Path) -> None:

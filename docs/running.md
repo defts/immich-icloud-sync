@@ -84,7 +84,8 @@ immich-icloud-sync run --dry-run
 
 Adopting records the photos found as imported, in the account that holds them, and writes nothing
 to Immich. Shared Library photos count as published, so one taken out of the target stays out. The
-next pass imports the missing photos and files, and locks the photos hidden in Photos.
+next pass imports the missing photos and files, applies the favourites of Photos, adding them and
+never removing one Immich has, and locks the photos hidden in Photos.
 
 ## What a pass does
 

@@ -32,7 +32,8 @@ def adopt(
 
     A photo the state knows already is left as it is. A file Immich lacks is added by the next
     pass. A Shared Library photo counts as published, so that one taken out of the target stays
-    out. A photo hidden in Photos counts as shown, so that the next pass locks it.
+    out. No flag counts as applied: the next pass applies Photos' favourites, adding them and
+    never removing one Immich has, and locks the photos hidden in Photos.
     """
     known = state.all_imports()
     adopted = 0
@@ -43,7 +44,7 @@ def adopt(
         state.start_import(
             photo.key,
             owner=found.owner,
-            favorite=photo.favorite,
+            favorite=False,
             hidden=False,
             filename=photo.filename,
             taken_at=photo.taken_at,
