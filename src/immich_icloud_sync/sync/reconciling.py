@@ -4,9 +4,10 @@ It tells which photos Immich holds, in which account, and which it lacks. Adopti
 records those photos as imported, so that passes follow them from there without a copy.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from datetime import datetime
 
+from immich_icloud_sync.icloud.model import PhotoKey
 from immich_icloud_sync.immich.client import ImmichClient
 from immich_icloud_sync.rules.imports import PlannedImport, Skipped
 from immich_icloud_sync.rules.reconcile import Reconciliation, reconcile
@@ -36,6 +37,18 @@ def adopt(
     never removing one Immich has, and locks the photos hidden in Photos.
     """
     known = state.all_imports()
+    with state.batch():  # tens of thousands of photos: one write to disk, not one each
+        return _adopt(result, state, known, target=target, now=now)
+
+
+def _adopt(
+    result: Reconciliation,
+    state: StateStore,
+    known: Collection[PhotoKey],
+    *,
+    target: str | None,
+    now: Callable[[], datetime],
+) -> int:
     adopted = 0
     for found in result.found:
         photo = found.photo

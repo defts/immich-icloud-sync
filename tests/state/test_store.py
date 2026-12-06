@@ -9,7 +9,7 @@ from immich_icloud_sync.icloud.model import Library, PhotoKey, Role
 from immich_icloud_sync.state.errors import StateError
 from immich_icloud_sync.state.records import ImportState, PendingDeletion, RunRecord
 from immich_icloud_sync.state.store import RUNS_KEPT, StateStore
-from tests.fakes.icloud import ALICE
+from tests.fakes.icloud import ALICE, photo
 
 BOB = Library("personal", "bob")
 KEY = PhotoKey(ALICE, "R0001")
@@ -364,3 +364,17 @@ def test_an_edit_redone_or_undone_is_kept_as_an_old_one(store: StateStore) -> No
     )
     assert state.fingerprints == {Role.ORIGINAL: "fo"}
     assert state.assets == ("o1", "e1", "e2")
+
+
+def test_a_batch_writes_all_of_it_or_nothing(store: StateStore) -> None:
+    def stopped() -> None:
+        with store.batch():
+            store.start_import(photo(2).key, owner="alice")
+            raise RuntimeError
+
+    with store.batch():
+        store.start_import(photo(1).key, owner="alice")
+    with pytest.raises(RuntimeError):
+        stopped()
+
+    assert set(store.imports(ALICE)) == {"R0001"}
