@@ -61,9 +61,10 @@ Checked in December 2026 against a real two-person Shared Library (33,000 photos
 | F21 | Every shown asset has `assetDate` and `timeZoneOffset`; the date differs from the master's `originalCreationDate` when it was corrected in Photos (28 of 7,865). `locationEnc`, a binary plist (`lat`, `lon`…), is the place Photos shows: the file's GPS for 3,345, added in Photos for 58, removed for none. The caption is `extendedDescEnc` (86: 71 empty, 9 the path of an old import), the title `captionEnc` (1). | Date, place and caption are set from the asset on every photo; a caption that is only a file name or path is dropped. |
 | F22 | Download URLs expire within hours (HTTP 410); looking the record up again gives a working one. `changes/zone` sends at most about 200 records per page whatever `resultsLimit` asks, and answers an unknown token with `BAD_REQUEST`. Reading a 7,800-photo personal zone through its lists takes 85 requests, about 4 minutes. | A download URL is renewed on failure; a refused token leads to a full read. |
 | F23 | On Immich 3.4, a date set through `PUT /assets` right after an upload can be replaced by the file's own when Immich extracts its metadata: 7 of 393 photos and videos kept the file's date or the UTC zone of a video. An XMP sidecar uploaded with the file is read before the file at every extraction, a forced one included: with it, the same 393 photos, imported again through a pass killed twice, all hold their date and local time, but for duplicates of F19 sharing one file. The locked folder has no stacks. | Date, place and caption travel in a sidecar with each upload; nothing is set afterwards. A hidden photo's files go to the locked folder side by side. |
+| F24 | Photos' Recently Deleted shows the deletions of the personal library and of the Shared Library together: 61 on a member's iPhone, the 7 of the member's personal zone list and the 54 of the shared zone's, the same from both accounts. That personal zone's index announces 62; the other zones' indexes match their lists. | Each zone's list is read, the Shared Library's once; an index count is never trusted (F17). |
 
 F10 to F13 and F18 to F22 were checked from the account that created the Shared Library, F14 from
-the other member's, F23 on throwaway Immich and Noodle Gallery servers.
+the other member's, F23 on throwaway Immich and Noodle Gallery servers, F24 from both.
 
 ## 4. Goals and non-goals
 
@@ -320,8 +321,6 @@ Open questions:
   less than it did: a photo trashed before its shared copy shows up comes back when that copy is
   imported, since Immich answers its upload with the trashed asset, which is then restored; so
   `personal_delay` is short, one interval.
-- **Q4** When a Recently Deleted list and its index count disagree (F17), which one matches what
-  the Photos app shows?
 
 ## 13. Milestones
 
