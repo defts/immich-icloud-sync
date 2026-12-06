@@ -1,6 +1,6 @@
 [project]
 name = "immich-icloud-sync"
-version = "0.1.1"
+version = "0.1.2"
 description = "One-way sync from iCloud Photos to Immich and Noodle Gallery, built around the iCloud Shared Photo Library."
 readme = "README.md"
 license = "MIT"
