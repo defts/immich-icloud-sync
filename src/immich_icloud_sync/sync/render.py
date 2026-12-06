@@ -93,6 +93,7 @@ def render_reconciliation(result: Reconciliation) -> str:
         found, missing = libraries[library]
         found.sort(key=lambda item: item.photo.taken_at, reverse=True)
         partial = [item for item in found if item.lacking]
+        trashed = [item for item in found if item.trashed]
         elsewhere = [item for item in found if item.expected is not None]
         name = (
             f"{library.name}, personal library" if library.kind == "personal" else "shared library"
@@ -100,6 +101,8 @@ def render_reconciliation(result: Reconciliation) -> str:
         parts = [f"{len(found) + len(missing)} in iCloud", f"{len(found)} in Immich"]
         if partial:
             parts.append(f"{len(partial)} without every file")
+        if trashed:
+            parts.append(f"{len(trashed)} in its trash")
         if elsewhere:
             parts.append(f"{len(elsewhere)} held by another account than a pass would choose")
         parts.append(f"{len(missing)} missing")
@@ -107,6 +110,10 @@ def render_reconciliation(result: Reconciliation) -> str:
         rows += [
             ("partial", *_told(item.photo), _labels(item.lacking), ["added by a pass once adopted"])
             for item in partial
+        ]
+        rows += [
+            ("trashed", *_told(item.photo), "in Immich's trash", ["stays there once adopted"])
+            for item in trashed
         ]
         rows += [
             (

@@ -151,12 +151,14 @@ class ImmichClient:
 
     def assets(self) -> Iterator[Asset]:
         """Every asset of the user an API key can reach: the timeline, the archive, and hidden
-        ones such as the videos of Live Photos. The locked folder is out of reach (design R5)."""
+        ones such as the videos of Live Photos, the trash included. The locked folder is out of
+        reach (design R5)."""
         for visibility in (Visibility.TIMELINE, Visibility.ARCHIVE, Visibility.HIDDEN):
             page: int | None = 1
             while page is not None:
                 body = {"page": page, "size": SEARCH_PAGE, "visibility": visibility.value}
-                answer = self._call("POST", "/search/metadata", json=body | {"withExif": True})
+                listed = {"withExif": True, "withDeleted": True}
+                answer = self._call("POST", "/search/metadata", json=body | listed)
                 found = answer["assets"]
                 yield from (_asset(item, visibility) for item in found["items"])
                 page = int(found["nextPage"]) if found.get("nextPage") else None
@@ -222,4 +224,5 @@ def _asset(item: dict[str, Any], visibility: Visibility) -> Asset:
         size=int(size) if size is not None else None,
         taken_at=datetime.fromisoformat(item["fileCreatedAt"]),
         visibility=visibility,
+        trashed=bool(item.get("isTrashed")),
     )

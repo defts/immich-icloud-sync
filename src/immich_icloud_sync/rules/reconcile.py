@@ -2,9 +2,11 @@
 
 iCloud's fingerprint is not the checksum Immich keeps (F12): a file is matched by its size, then
 by its name, which another tool may have changed a little (`IMG_1234-adjusted.JPG`,
-`IMG_1234_HEVC.MOV`), then by its date. A photo is held when its original is.
+`IMG_1234_HEVC.MOV`, accents and symbols dropped), then by its date. A photo is held when its
+original is, in the trash too: one deleted in Immich stays deleted.
 """
 
+import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -28,6 +30,7 @@ class Found:
     files: Mapping[Role, str]  # the asset of each of its files Immich holds, all the owner's
     expected: str | None = None  # the owner a pass would give it, when that is another account
     lacking: tuple[Role, ...] = ()  # the files a pass would upload that Immich does not hold
+    trashed: bool = False  # its original is in Immich's trash: deleted there, not in Photos
 
 
 @dataclass(frozen=True)
@@ -73,7 +76,8 @@ def reconcile(
         expected = owner if owner is not None and owner != original.account else None
         wanted = planned.uploads if isinstance(planned, PlannedImport) else _files(photo)
         lacking = tuple(role for role in wanted if role not in files)
-        found.append(Found(photo, original.account, files, expected, lacking))
+        trashed = original.asset.trashed
+        found.append(Found(photo, original.account, files, expected, lacking, trashed))
     missing.sort(key=lambda item: item.photo.taken_at, reverse=True)
     return Reconciliation(tuple(found), tuple(missing), index.unmatched())
 
@@ -89,7 +93,7 @@ class _Index:
                 if asset.size is not None:
                     self._by_size[asset.size].append(Held(account, asset))
                 else:
-                    self._by_name[asset.filename.casefold()].append(Held(account, asset))
+                    self._by_name[_comparable(asset.filename)].append(Held(account, asset))
 
     def match(
         self, photo: Photo, resource: Resource, *, prefer: str | None, only: bool = False
@@ -98,7 +102,7 @@ class _Index:
         sized = [
             h for h in self._by_size.get(resource.size, ()) if _named(h.asset, photo, resource)
         ]
-        named = self._by_name.get(resource.filename.casefold(), [])
+        named = self._by_name.get(_comparable(resource.filename), [])
         candidates = [h for h in (*sized, *named) if not only or h.account == prefer]
         if not candidates:
             return None
@@ -122,10 +126,18 @@ def _files(photo: Photo) -> tuple[Role, ...]:
 
 def _named(asset: Asset, photo: Photo, resource: Resource) -> bool:
     """Whether the asset's name is the file's, or starts as its photo's original does."""
-    name = PurePath(asset.filename.casefold()).stem
-    return name == PurePath(resource.filename.casefold()).stem or name.startswith(
-        PurePath(photo.filename.casefold()).stem
-    )
+    name = _stem(asset.filename)
+    return name == _stem(resource.filename) or name.startswith(_stem(photo.filename))
+
+
+def _stem(filename: str) -> str:
+    return PurePath(_comparable(filename)).stem
+
+
+def _comparable(filename: str) -> str:
+    """A name as other tools keep it: no accent, no symbol beyond ASCII, any case (F25)."""
+    ascii_only = unicodedata.normalize("NFD", filename).encode("ascii", "ignore").decode()
+    return ascii_only.casefold()
 
 
 def _distance(asset: Asset, photo: Photo) -> float:

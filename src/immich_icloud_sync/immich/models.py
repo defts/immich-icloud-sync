@@ -54,6 +54,7 @@ class Asset:
     size: int | None  # in bytes, once Immich has read the file
     taken_at: datetime  # as Immich has it, in UTC
     visibility: Visibility
+    trashed: bool = False  # in the server's trash
 
 
 @dataclass(frozen=True)

@@ -248,10 +248,10 @@ def test_an_edit_redone_or_undone_says_so(action: Action, text: str) -> None:
     assert files(item) == text
 
 
-def test_a_reconciliation_says_why_a_pass_would_leave_a_missing_photo_out() -> None:
+def test_a_reconciliation_says_why_a_photo_is_missing_or_in_the_trash() -> None:
     shared, hidden = photo(2, library=SHARED), photo(1, roles=LIVE, hidden=True)
     result = Reconciliation(
-        found=(Found(shared, "bob", {Role.ORIGINAL: "a1"}),),
+        found=(Found(shared, "bob", {Role.ORIGINAL: "a1"}, trashed=True),),
         missing=(Missing(hidden, None, "hidden"),),
         extra={"alice": 3, "bob": 1},
     )
@@ -261,7 +261,8 @@ def test_a_reconciliation_says_why_a_pass_would_leave_a_missing_photo_out() -> N
         "  missing   2026-11-28 18:02  IMG_0001.HEIC  original, live video, edited  "
         "a pass leaves it out: hidden",
         "",
-        "shared library: 1 in iCloud, 1 in Immich, 0 missing",
+        "shared library: 1 in iCloud, 1 in Immich, 1 in its trash, 0 missing",
+        "  trashed   2026-11-28 18:02  IMG_0002.HEIC  in Immich's trash  stays there once adopted",
         "",
         "In Immich without a photo in iCloud: alice 3, bob 1",
     ]

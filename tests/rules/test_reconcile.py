@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import timedelta
 
 from immich_icloud_sync.icloud.model import Library, Photo, Role
@@ -54,6 +55,15 @@ def test_names_another_tool_gave_still_match() -> None:
     assert set(found.files) == set(LIVE)
 
 
+def test_names_without_their_accents_and_symbols_still_match() -> None:
+    """As icloudpd keeps them (F25): `Crème™ brûlée.jpg` becomes `Creme brulee_QWJj.JPG`."""
+    [original] = photo(1).resources
+    renamed = replace(photo(1), resources=(replace(original, filename="Crème™ brûlée.jpg"),))
+    held = asset(renamed, Role.ORIGINAL, name="Creme brulee_QWJjZGV.JPG")
+
+    assert reconcile([new(renamed)], {"alice": [held]}).missing == ()
+
+
 def test_a_file_of_another_size_or_name_is_another_file() -> None:
     first = photo(1)
     held = [asset(first, Role.ORIGINAL, size=1), asset(first, Role.ORIGINAL, name="DSC_0001.JPG")]
@@ -101,6 +111,15 @@ def test_an_asset_immich_has_not_sized_yet_matches_by_name() -> None:
     unsized = Asset(unsized.id, unsized.filename, None, unsized.taken_at, unsized.visibility)
 
     assert reconcile([new(first)], {"alice": [unsized]}).missing == ()
+
+
+def test_a_photo_deleted_in_immich_is_found_in_its_trash() -> None:
+    first = photo(1)
+    trashed = replace(asset(first, Role.ORIGINAL), trashed=True)
+
+    [found] = reconcile([new(first)], {"alice": [trashed]}).found
+
+    assert found.trashed
 
 
 def test_photos_immich_lacks_are_missing_the_newest_first_with_what_a_pass_would_do() -> None:

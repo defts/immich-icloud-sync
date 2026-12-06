@@ -68,11 +68,13 @@ It reads every library in full, lists the assets of each account, and says, libr
 
 - `missing`: the photos Immich lacks, and what a pass would do with each;
 - `partial`: the photos Immich holds without every file, such as an edit;
+- `trashed`: the photos in Immich's trash, deleted there; they stay there;
 - `owner`: the photos in another account than a pass would choose; they stay there;
 - how many assets have no photo in iCloud: files from elsewhere, left alone.
 
 A file is recognised by its size and its name, the names other tools give included
-(`IMG_1234-adjusted.JPG`, `IMG_1234_HEVC.MOV`); one they converted or recompressed is not. The API
+(`IMG_1234-adjusted.JPG`, `IMG_1234_HEVC.MOV`, accents and symbols dropped); one they converted or
+recompressed is not. The API
 keys need `asset.read`. When the result looks right, stop the other tool and adopt what was found:
 
 ```sh
