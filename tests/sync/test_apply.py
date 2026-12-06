@@ -199,6 +199,24 @@ def test_a_lock_asked_for_again_is_finished_even_if_it_was_done(setup: Setup) ->
     assert known.done
 
 
+def test_a_hidden_photo_whose_file_immich_holds_locked_is_finished(setup: Setup) -> None:
+    """Another tool locked it already: Immich answers the upload with that asset, which the API
+    key cannot reach (R5)."""
+    hidden = photo(1, hidden=True)
+    setup.immich.uploads.append({"file": "IMG_0001.HEIC"})
+    setup.immich.locked = {"asset-IMG_0001.HEIC"}
+
+    setup.run(planned(hidden))
+
+    known = setup.known(hidden)
+    assert known is not None
+    assert (known.files, known.locking, known.done) == (
+        {Role.ORIGINAL: "asset-IMG_0001.HEIC"},
+        True,
+        True,
+    )
+
+
 def test_a_lock_asked_for_again_still_fails_on_another_refusal(setup: Setup) -> None:
     hidden = photo(1, hidden=True)
     known = {"R0001": ImportState("alice", {Role.ORIGINAL: "old"}, locking=True)}

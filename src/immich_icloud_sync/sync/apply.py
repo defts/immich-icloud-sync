@@ -10,7 +10,7 @@ from immich_icloud_sync.icloud.model import STILLS, PhotoKey, Role
 from immich_icloud_sync.icloud.port import DownloadFailed, ICloudPhotos
 from immich_icloud_sync.immich.client import ImmichClient
 from immich_icloud_sync.immich.errors import ImmichRefused
-from immich_icloud_sync.immich.models import AssetChanges, Visibility
+from immich_icloud_sync.immich.models import AssetChanges, Upload, Visibility
 from immich_icloud_sync.rules.flags import FlagChange
 from immich_icloud_sync.rules.imports import Action, PlannedImport
 from immich_icloud_sync.rules.metadata import metadata
@@ -69,14 +69,16 @@ class Importer:
         if item.action in (Action.REEDIT, Action.REVERT):
             self._state.retire_edit(key)  # a pass stopped from here on resumes the import
             old_edits = (*old_edits, assets.pop(Role.EDITED))
+        held = False  # a file Immich had already: another tool may have locked it
         for role in UPLOAD_ORDER:
             if role in item.uploads:
-                assets[role] = self._upload(client, item, role, assets.get(Role.LIVE_VIDEO))
+                upload = self._upload(client, item, role, assets.get(Role.LIVE_VIDEO))
+                assets[role], held = upload.id, held or upload.duplicate
         if Role.LIVE_VIDEO in item.uploads and Role.ORIGINAL in item.uploaded:
             client.link_live_video(assets[Role.ORIGINAL], assets[Role.LIVE_VIDEO])
         stills = [*(assets[role] for role in STILLS if role in assets), *old_edits]
         if item.locked:
-            _lock(client, self._state, key, stills, resume=item.locking)
+            _lock(client, self._state, key, stills, one_by_one=item.locking or held)
         else:
             if item.action is Action.RESUME:
                 self._catch_up(client, item)
@@ -96,7 +98,7 @@ class Importer:
 
     def _upload(
         self, client: ImmichClient, item: PlannedImport, role: Role, live_video: str | None
-    ) -> str:
+    ) -> Upload:
         photo = item.photo
         resource = photo.resource(role)
         path = self._workdir / f"{uuid4().hex}.part"
@@ -122,7 +124,7 @@ class Importer:
         self._state.record_file(
             photo.key, role, asset_id=upload.id, fingerprint=resource.fingerprint
         )
-        return upload.id
+        return upload
 
 
 def set_flags(change: FlagChange, *, immich: Mapping[str, ImmichClient], state: StateStore) -> None:
@@ -135,24 +137,25 @@ def set_flags(change: FlagChange, *, immich: Mapping[str, ImmichClient], state: 
         if change.favorite is not None:
             client.update(list(change.stills), AssetChanges(favorite=change.favorite))
         if change.lock:
-            _lock(client, state, key, list(change.stills), resume=change.resume)
+            _lock(client, state, key, list(change.stills), one_by_one=change.resume)
     except ImmichRefused as error:
         raise PhotoFailed(str(error)) from error
     state.save_flags(key, favorite=change.photo.favorite, hidden=change.photo.hidden)
 
 
 def _lock(
-    client: ImmichClient, state: StateStore, key: PhotoKey, stills: list[str], *, resume: bool
+    client: ImmichClient, state: StateStore, key: PhotoKey, stills: list[str], *, one_by_one: bool
 ) -> None:
     """Move the stills to the locked folder, which has no stacks.
 
     Once locked, an asset is out of reach of the API key, and Immich refuses a request that names
-    it. The first time, one request locks them all; after that, each still is asked for on its
-    own, and a refusal means it is there already.
+    it. The first time, one request locks them all. When some may be there already, the lock
+    asked for again or a file Immich had, each still is asked for on its own, and a refusal means
+    it is there already.
     """
     locked = AssetChanges(visibility=Visibility.LOCKED)
-    if not resume:
-        state.start_locking(key)
+    state.start_locking(key)
+    if not one_by_one:
         client.update(stills, locked)
         return
     for asset in stills:
