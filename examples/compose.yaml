@@ -9,7 +9,7 @@
 #   docker compose up -d icloud-sync
 services:
   icloud-sync:
-    image: immich-icloud-sync  # built with: docker build -t immich-icloud-sync <this repository>
+    image: ghcr.io/defts/immich-icloud-sync:latest
     restart: unless-stopped
     environment:
       TZ: Europe/Paris  # the zone of schedule.full_scan

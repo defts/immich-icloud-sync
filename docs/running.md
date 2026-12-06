@@ -22,7 +22,6 @@ again; the next pass resumes where the account stopped.
 reads `/config/config.toml` and keeps its data in `/data`; set `data_dir = "/data"`.
 
 ```sh
-docker build -t immich-icloud-sync .              # from a clone of this repository
 docker compose run --rm icloud-sync auth alice    # once per account
 docker compose up -d icloud-sync
 docker compose exec icloud-sync immich-icloud-sync status

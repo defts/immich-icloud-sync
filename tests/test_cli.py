@@ -2,6 +2,7 @@ import io
 import subprocess
 import sys
 from collections.abc import Callable
+from importlib.metadata import version
 from pathlib import Path
 
 import httpx
@@ -452,7 +453,7 @@ def test_the_version_is_printed(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--version"])
 
     assert stopped.value.code == 0
-    assert capsys.readouterr().out == "immich-icloud-sync 0.1.0.dev0\n"
+    assert capsys.readouterr().out == f"immich-icloud-sync {version('immich-icloud-sync')}\n"
 
 
 def test_the_package_runs_as_a_module() -> None:
@@ -463,4 +464,4 @@ def test_the_package_runs_as_a_module() -> None:
         check=True,
     )
 
-    assert finished.stdout == "immich-icloud-sync 0.1.0.dev0\n"
+    assert finished.stdout == f"immich-icloud-sync {version('immich-icloud-sync')}\n"

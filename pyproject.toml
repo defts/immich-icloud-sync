@@ -1,18 +1,19 @@
 [project]
 name = "immich-icloud-sync"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "One-way sync from iCloud Photos to Immich and Noodle Gallery, built around the iCloud Shared Photo Library."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Topic :: Multimedia :: Graphics",
 ]
+urls = { Source = "https://github.com/defts/immich-icloud-sync", Documentation = "https://github.com/defts/immich-icloud-sync/tree/main/docs", Issues = "https://github.com/defts/immich-icloud-sync/issues" }
 dependencies = [
     "httpx>=0.28",
     "pydantic>=2.11",
