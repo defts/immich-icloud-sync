@@ -46,7 +46,7 @@ edits, favourites, hiding and, if you turn them on, deletions follow Photos. See
 
 Run it with Docker, `ghcr.io/defts/immich-icloud-sync` for amd64 and arm64, and
 [examples/compose.yaml](examples/compose.yaml) ([running it with Docker](docs/running.md#docker));
-or install it with Python 3.12 or later, from a clone: `uv tool install .`.
+or install it with Python 3.12 or later: `uv tool install immich-icloud-sync` (or `pipx install`).
 
 1. In Immich, create an API key for each person, with the permissions listed in
    [the configuration](docs/configuration.md#account-one-per-apple-account).
