@@ -32,9 +32,10 @@ otherwise.
 
 ```sh
 uv version --bump patch                          # pyproject.toml and uv.lock
-git commit -am "chore: release $(uv version --short)"
-git tag "v$(uv version --short)"
-git push origin main "v$(uv version --short)"
+v=$(uv version --short)
+git commit -am "chore: release $v"
+git tag -m "immich-icloud-sync $v" "v$v"         # a message: git may sign tags
+git push origin main "v$v"
 ```
 
 The workflow refuses a tag that is not the version in `pyproject.toml`.
