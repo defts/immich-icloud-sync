@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>immich-icloud-sync</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --text: #1d2125; --muted: #66707a; --line: #dde1e5; --panel: #f5f6f8; --back: #fff;
+  --ok: #1f7a3d; --busy: #2457a6; --warn: #9a5b00; --bad: #b3261e; --idle: #66707a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e3e6e9; --muted: #98a1aa; --line: #2e343a; --panel: #1b1f23; --back: #121417;
+    --ok: #5cc47f; --busy: #7aa7f0; --warn: #e0a33c; --bad: #f2786d; --idle: #98a1aa;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--back); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 44rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+h1 { font-size: 1.1rem; margin: 0 0 1rem; color: var(--muted); font-weight: 600; }
+h2 { font-size: 0.8rem; margin: 2rem 0 0.5rem; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.06em; }
+p { margin: 0.25rem 0; }
+.state { font-size: 1.35rem; font-weight: 600; margin: 0; padding: 0.75rem 1rem;
+  border-left: 0.3rem solid var(--tone); background: var(--panel); border-radius: 0.3rem; }
+.ok { --tone: var(--ok); } .busy { --tone: var(--busy); } .warn { --tone: var(--warn); }
+.bad { --tone: var(--bad); } .idle { --tone: var(--idle); }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.75rem 0 0; }
+button { font: inherit; padding: 0.45rem 0.9rem; border-radius: 0.3rem; cursor: pointer;
+  border: 1px solid var(--busy); background: var(--busy); color: var(--back); }
+button.quiet { background: transparent; color: var(--busy); }
+button:disabled { opacity: 0.5; cursor: default; }
+.said { color: var(--muted); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+li { padding: 0.6rem 0; border-top: 1px solid var(--line); }
+li:first-child { border-top: 0; }
+.head { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.muted { color: var(--muted); }
+.badge { font-size: 0.8rem; font-weight: 600; padding: 0.05rem 0.45rem; border-radius: 1rem;
+  color: var(--tone); border: 1px solid var(--tone); white-space: nowrap; }
+.tone { color: var(--tone); }
+.head .badge { margin-left: auto; }
+code { display: block; margin: 0.35rem 0; padding: 0.4rem 0.6rem; background: var(--panel);
+  border-radius: 0.3rem; font-size: 0.9rem; user-select: all; overflow-x: auto; }
+form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+input { font: inherit; flex: 1 1 14rem; padding: 0.45rem 0.6rem; border-radius: 0.3rem;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+<h1>immich-icloud-sync</h1>
+<p id="state" class="state idle">Loading…</p>
+<form id="login" hidden>
+  <input id="token" type="password" autocomplete="current-password" placeholder="API token"
+    aria-label="API token" required>
+  <button type="submit">Open</button>
+</form>
+<div id="content" hidden>
+  <div class="actions">
+    <button id="sync" type="button">Sync now</button>
+    <button id="full" type="button" class="quiet">Full read</button>
+    <span id="said" class="said"></span>
+  </div>
+  <h2>Schedule</h2>
+  <dl id="schedule"></dl>
+  <div id="deletions" hidden>
+    <h2>Deletions</h2>
+    <p id="held"></p>
+    <code>immich-icloud-sync accept-deletions</code>
+  </div>
+  <h2>Accounts</h2>
+  <ul id="accounts"></ul>
+  <h2>Recent passes</h2>
+  <ol id="runs"></ol>
+</div>
+</main>
+<script>
+"use strict";
+// The daemon's status page: it reads the HTTP API of the daemon that serves it, with the API
+// token this browser keeps, and holds no data of its own.
+const KEY = "immich-icloud-sync token";
+const RUNS = 20;
+const EVERY = 10000;
+const COUNTS = [
+  ["imported", "imported"], ["changed", "changed"], ["published", "published"],
+  ["restored", "restored"], ["trashed", "trashed"], ["held", "held", "warn"],
+  ["failed", "failed", "bad"], ["given_up", "given up", "bad"],
+  ["unpublished", "not published", "bad"], ["unreadable", "unreadable", "bad"],
+  ["skipped", "left out"],
+];
+const $ = (id) => document.getElementById(id);
+let token = localStorage.getItem(KEY);
+let timer;
+let silence;
+
+class Unauthorized extends Error {}
+
+function el(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...children);
+  return node;
+}
+
+function badge(tone, text) {
+  return el("span", `badge ${tone}`, text);
+}
+
+function sentence(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function when(iso) {
+  const moment = new Date(iso);
+  const time = moment.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (moment.toDateString() === new Date().toDateString()) return time;
+  const day = moment.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  return `${day} ${time}`;
+}
+
+function soon(iso) {
+  const minutes = Math.round((new Date(iso) - Date.now()) / 60000);
+  if (minutes <= 0) return "now";
+  if (minutes < 60) return `in ${minutes} min`;
+  return `in ${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+function took(run) {
+  const seconds = Math.round((new Date(run.finished_at) - new Date(run.started_at)) / 1000);
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.round(seconds / 60);
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+async function api(path, body) {
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const init = body === undefined ? { headers } : {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+  const answer = await fetch(path, { ...init, cache: "no-store" });
+  if (answer.status === 401) throw new Unauthorized();
+  if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+  return answer.json();
+}
+
+function banner(tone, text) {
+  $("state").className = `state ${tone}`;
+  $("state").textContent = text;
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  if (document.hidden) return;
+  try {
+    const [status, runs] = await Promise.all([
+      api("api/v1/status"), api(`api/v1/runs?limit=${RUNS}`),
+    ]);
+    $("login").hidden = true;
+    $("content").hidden = false;
+    show(status, runs);
+  } catch (error) {
+    if (error instanceof Unauthorized) return ask();
+    banner("bad", `No answer from the daemon: ${error.message}.`);
+  }
+  timer = setTimeout(refresh, EVERY);
+}
+
+function ask() {
+  $("content").hidden = true;
+  $("login").hidden = false;
+  banner("idle", token ? "This token was refused: enter the API token again."
+    : "Enter the API token of this daemon. This browser keeps it.");
+  $("token").focus();
+}
+
+function show(status, runs) {
+  const current = status.running && runs.length && !runs[0].finished_at ? runs[0] : null;
+  banner(...state(status, current));
+  schedule(status, current);
+  $("deletions").hidden = !status.deletions.brake && !status.deletions.held;
+  $("held").textContent = `${status.deletions.held} deletions held by the brake. They go at the `
+    + "next pass once accepted, where the tool runs:";
+  const accounts = status.accounts.map(account);
+  $("accounts").replaceChildren(...(accounts.length ? accounts
+    : [el("li", "muted", "Shown after the first pass.")]));
+  $("runs").replaceChildren(...(runs.length ? runs.map((run) => pass(run, current))
+    : [el("li", "muted", "No pass yet.")]));
+}
+
+function state(status, current) {
+  const last = status.last_run;
+  const unread = status.accounts.filter((account) => !account.readable);
+  if (last && last.outcome === "error") return ["bad", `The last pass stopped: ${last.error}`];
+  if (unread.length) {
+    return ["warn", `Not read: ${unread.map((account) => account.account).join(", ")}.`];
+  }
+  if (status.deletions.brake) {
+    return ["warn", `${status.deletions.held} deletions held by the brake.`];
+  }
+  if (current) return ["busy", current.full ? "A full read is running." : "A pass is running."];
+  if (!last) return ["idle", "No pass has run yet."];
+  if (last.outcome !== "ok") return ["warn", "Some photos failed: the next pass tries again."];
+  return ["ok", "Up to date."];
+}
+
+function schedule(status, current) {
+  const rows = [["Now", current
+    ? `${current.full ? "a full read" : "a pass"}, since ${when(current.started_at)}`
+    : "waiting"]];
+  if (!current && status.next_pass) {
+    rows.push(["Next pass", `${when(status.next_pass)}, ${soon(status.next_pass)}`]);
+  }
+  rows.push(["Next full read", status.next_full_scan ? when(status.next_full_scan) : "off"]);
+  $("schedule").replaceChildren(...rows.flatMap(([term, value]) => [
+    el("dt", "", term), el("dd", "", sentence(value)),
+  ]));
+}
+
+function account(found) {
+  const row = el("li", "", el("div", "head", el("strong", "", found.account)));
+  const head = row.firstChild;
+  if (found.readable) {
+    head.append(el("span", "muted", `read ${when(found.last_read)}`), badge("ok", "read"));
+    return row;
+  }
+  head.append(badge(found.sign_in ? "warn" : "bad", found.sign_in ? "sign in again" : "not read"));
+  const since = found.last_read ? `since ${when(found.last_read)}` : "yet";
+  row.append(el("p", "", `${sentence(found.problem)}: not read ${since}.`));
+  if (found.sign_in) {
+    row.append(el("p", "muted", "Sign it in again where the tool runs:"),
+      el("code", "", `immich-icloud-sync auth ${found.account}`));
+  }
+  return row;
+}
+
+function pass(run, current) {
+  const what = `${run.reason}${run.full && run.reason !== "weekly" ? ", full read" : ""}`;
+  const head = el("div", "head", el("strong", "", when(run.started_at)), el("span", "muted", what));
+  const row = el("li", "", head);
+  if (!run.finished_at) {
+    head.append(run === current ? badge("busy", "running") : badge("idle", "stopped"));
+    return row;
+  }
+  head.append(el("span", "muted", took(run)),
+    badge({ ok: "ok", failed: "warn" }[run.outcome] || "bad", run.outcome));
+  if (run.summary.error) row.append(el("p", "tone bad", run.summary.error));
+  const lines = (run.summary.accounts || []).flatMap(libraries);
+  if (lines.length) row.append(...lines);
+  else if (!run.summary.error) row.append(el("p", "muted", "Nothing to do."));
+  return row;
+}
+
+function libraries(account) {
+  if (account.unavailable) {
+    const why = el("span", "tone warn", `not read, ${account.unavailable}`);
+    return [el("p", "", `${account.account}: `, why)];
+  }
+  return account.libraries.flatMap((library) => {
+    const counts = COUNTS.filter(([key]) => library[key]);
+    if (!counts.length) return [];
+    const name = library.library.startsWith("shared:") ? "Shared Library"
+      : library.library.slice("personal:".length);
+    const line = el("p", "", `${name}: `);
+    counts.forEach(([key, label, tone], index) => {
+      const text = `${library[key].toLocaleString()} ${label}`;
+      line.append(index ? ", " : "", tone ? el("span", `tone ${tone}`, text) : text);
+    });
+    return [line];
+  });
+}
+
+async function askFor(full) {
+  if (full && !confirm("A full read reads every photo of every library again, and takes a "
+    + "while. Start one?")) return;
+  $("sync").disabled = $("full").disabled = true;
+  try {
+    const status = await api("api/v1/status");
+    await api("api/v1/sync", { full });
+    const what = full ? "A full read" : "A pass";
+    say(status.running ? `${what} follows the one running.` : `${what} starts now.`);
+  } catch (error) {
+    if (error instanceof Unauthorized) return ask();
+    say(`Not asked: ${error.message}.`);
+  } finally {
+    $("sync").disabled = $("full").disabled = false;
+  }
+  setTimeout(refresh, 1000);
+}
+
+function say(text) {
+  clearTimeout(silence);
+  $("said").textContent = text;
+  silence = setTimeout(() => { $("said").textContent = ""; }, 15000);
+}
+
+$("sync").addEventListener("click", () => askFor(false));
+$("full").addEventListener("click", () => askFor(true));
+$("login").addEventListener("submit", (event) => {
+  event.preventDefault();
+  token = $("token").value.trim();
+  $("token").value = "";
+  localStorage.setItem(KEY, token);
+  refresh();
+});
+document.addEventListener("visibilitychange", refresh);
+refresh();
+</script>
+</body>
+</html>

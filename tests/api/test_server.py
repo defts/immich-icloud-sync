@@ -1,5 +1,9 @@
+import base64
+import hashlib
+import re
 import socket
 from collections.abc import Iterator
+from html.parser import HTMLParser
 
 import httpx
 import pytest
@@ -127,3 +131,65 @@ def test_a_strange_content_length_reads_no_body(
 
     assert answer.startswith("HTTP/1.0 202")
     assert answer.endswith('{"queued": true, "full": false}')
+
+
+def test_the_page_is_served_without_the_token(guarded_api: tuple[httpx.Client, Trigger]) -> None:
+    client, _ = guarded_api
+
+    page = client.get("/")
+
+    assert page.status_code == 200
+    assert page.headers["content-type"] == "text/html; charset=utf-8"
+    assert "<title>immich-icloud-sync</title>" in page.text
+    assert page.headers["referrer-policy"] == "no-referrer"
+
+
+class _Inline(HTMLParser):
+    """The text of the page's script and style, as a browser reads it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.found: dict[str, str] = {}
+        self._in: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: ARG002
+        self._in = tag if tag in {"script", "style"} else None
+
+    def handle_endtag(self, tag: str) -> None:  # noqa: ARG002
+        self._in = None
+
+    def handle_data(self, data: str) -> None:
+        if self._in is not None:
+            self.found[self._in] = self.found.get(self._in, "") + data
+
+
+def test_the_page_runs_only_its_own_script_and_style(
+    open_api: tuple[httpx.Client, Trigger],
+) -> None:
+    client, _ = open_api
+    page = client.get("/")
+    directives = page.headers["content-security-policy"].split("; ")
+    policy = dict(directive.split(" ", 1) for directive in directives)
+    inline = _Inline()
+    inline.feed(page.text)
+
+    def digest(text: str) -> str:
+        return f"'sha256-{base64.b64encode(hashlib.sha256(text.encode()).digest()).decode()}'"
+
+    assert policy["default-src"] == "'none'"
+    assert policy["script-src"] == digest(inline.found["script"])
+    assert policy["style-src"] == digest(inline.found["style"])
+    assert policy["connect-src"] == "'self'"
+
+
+def test_the_page_asks_only_for_endpoints_the_api_serves(
+    open_api: tuple[httpx.Client, Trigger],
+) -> None:
+    client, _ = open_api
+
+    asked = set(re.findall(r"api/v1/[a-z/]+", client.get("/").text))
+
+    assert asked == {"api/v1/status", "api/v1/runs", "api/v1/sync"}
+    assert client.get("/api/v1/status").status_code == 200
+    assert client.get("/api/v1/runs").status_code == 200
+    assert client.post("/api/v1/sync", json={"full": False}).status_code == 202

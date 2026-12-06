@@ -33,6 +33,9 @@ so that nothing newer slips in; CI runs every supported version.
 - **The iCloud port has no write method.** Never add one.
 - **Every invariant of design §8 keeps a test named after it.**
 - **Typed**, mypy in strict mode, and ruff for the rest.
+- **The status page** is one HTML file, `api/page.html`, its script and style inline: no framework,
+  no build step, no data of its own. It reads the API like any client; its text goes through
+  `textContent`, never `innerHTML`.
 - **Small modules with one job.** No dead code, no option nobody asked for.
 - **English** in code, comments, docs and commits.
 

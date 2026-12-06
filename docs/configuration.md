@@ -125,8 +125,8 @@ tried in order; the first that matches decides.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `listen` | `"127.0.0.1:8787"` | Where the HTTP API listens (`"[::1]:8787"` for IPv6), or `"off"`. |
-| `token_file` or `token_env` | none | A bearer token for every endpoint but `/healthz`. Required when `listen` is not a loopback address. |
+| `listen` | `"127.0.0.1:8787"` | Where the HTTP API and the status page listen (`"[::1]:8787"` for IPv6), or `"off"`. |
+| `token_file` or `token_env` | none | A bearer token for every endpoint but `/healthz` and the status page. Required when `listen` is not a loopback address. |
 
 ## `[[notify]]`, any number
 

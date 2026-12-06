@@ -41,8 +41,13 @@ edits, favourites, hiding and, if you turn them on, deletions follow Photos. See
   again. A pass stopped anywhere is finished by the next, without duplicates.
 - **Takes over.** Photos another tool put in Immich are recognised without downloading anything,
   and followed from there instead of imported again.
-- **Unattended.** A daemon with an HTTP API, Prometheus metrics, and webhooks when an iCloud
-  session expires or a pass fails.
+- **Unattended.** A daemon with a status page, an HTTP API, Prometheus metrics, and webhooks when
+  an iCloud session expires or a pass fails.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/status-page-dark.png">
+  <img alt="The status page: up to date, the next pass, two accounts read, and the last passes, library by library" src="docs/images/status-page-light.png" width="520">
+</picture>
 
 ## Quick start
 
@@ -72,7 +77,7 @@ immich-icloud-sync daemon --config config.toml
 | `check` | Shows the configuration, checks the server, each API key and the destination. |
 | `auth <account>` | Signs an account in to iCloud and keeps the session. |
 | `run [--dry-run] [--full]` | One pass, for cron or a systemd timer. `--full` reads every photo again. |
-| `daemon` | Passes on schedule, with the HTTP API. |
+| `daemon` | Passes on schedule, with the [status page](docs/running.md#status-page) and the HTTP API. |
 | `status` | The last passes and the state of each account. |
 | `trigger [--full]` | Asks the running daemon for a pass now. |
 | `accept-deletions` | Lets the deletions the brake holds go at the next pass. |
@@ -83,7 +88,8 @@ Every command takes `--config`, or reads `$IMMICH_ICLOUD_SYNC_CONFIG`.
 ## Documentation
 
 - [Configuration](docs/configuration.md): every setting.
-- [Running it](docs/running.md): Docker, systemd, the API, metrics, webhooks, expired sessions.
+- [Running it](docs/running.md): Docker, systemd, the status page, the API, metrics, webhooks,
+  expired sessions.
 - [Design](docs/design.md): how it works and why, findings about iCloud, safety invariants.
 
 ## Safety

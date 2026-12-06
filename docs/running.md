@@ -124,13 +124,24 @@ is said in the pass's results, and read again at the weekly full read.
 | 2 | The command or the configuration is wrong. |
 | 130 | `run` was stopped by hand; the next pass resumes where it stopped. |
 
+## Status page
+
+The daemon serves a status page at the root of its API, `http://127.0.0.1:8787/` by default: what
+runs now and next, each account, the deletions the brake holds, and the last passes, library by
+library. An account to sign in again, or deletions to accept, come with the command to run.
+**Sync now** and **Full read** ask for a pass; accepting deletions stays a command.
+
+The page holds no data: it reads the API from the browser. When the API has a token, the page asks
+for it once, and the browser keeps it.
+
 ## HTTP API
 
 The daemon answers on `[api] listen`, by default `127.0.0.1:8787`. With a token, every endpoint
-but `/healthz` needs `Authorization: Bearer <token>`.
+but `/healthz` and the status page needs `Authorization: Bearer <token>`.
 
 | Method and path | Answer |
 | --- | --- |
+| `GET /` | The status page. |
 | `GET /healthz` | `ok`, while the daemon runs. |
 | `GET /api/v1/status` | Whether a pass runs; the next pass and full read; the last pass; each account, whether it was read, why not, and when it last was. |
 | `GET /api/v1/runs?limit=20` | The last passes (up to 100), the latest first, with what each library became. |

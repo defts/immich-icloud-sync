@@ -13,8 +13,8 @@ the server ends up with the same split.
 - Photos of the shared library are also published to a **shared destination**: a shared space on
   Noodle Gallery, a shared album on Immich.
 - Favourites, hidden photos and deletions made in iCloud follow, behind safety brakes.
-- It runs unattended (daemon, Docker or systemd), reports what it does (HTTP API, metrics,
-  webhooks) and can be told to sync now.
+- It runs unattended (daemon, Docker or systemd), reports what it does (status page, HTTP API,
+  metrics, webhooks) and can be told to sync now.
 
 Nothing is ever written to iCloud.
 
@@ -104,7 +104,7 @@ the other member's, F23 on throwaway Immich and Noodle Gallery servers, F24 from
 | D11 | Every step is **plan, then apply**: a pure function builds a plan from the iCloud state and the local state; `--dry-run` prints it; apply executes it item by item. The plan says, photo by photo, what a pass will attempt; what only a download can tell (a file Immich already holds) is settled while applying. | The rules are testable without network, and a dry run shows what a real run would do. |
 | D12 | State is one SQLite file with numbered migrations. | Single process, no server to run. |
 | D13 | One process, one run at a time: a scheduler (interval and weekly full reconcile), a worker, and an HTTP thread. `run` does a single pass, for cron and systemd timers; `daemon` keeps running. | Docker users get a daemon; nobody needs a second process to see the status. |
-| D14 | The HTTP API is built on the standard library; it listens on `127.0.0.1` and requires a bearer token as soon as it listens elsewhere. | Six endpoints do not justify a web framework and an event loop next to a synchronous worker. |
+| D14 | The HTTP API is built on the standard library; it listens on `127.0.0.1` and requires a bearer token as soon as it listens elsewhere. It serves a status page: one HTML file in the package, its script and style inline, with no framework and no build step. The page holds no data: it reads the API from the browser, with the token the browser keeps, and its content security policy lets it run its own script and reach this API only. | Six endpoints do not justify a web framework and an event loop next to a synchronous worker. A page that only reads the API needs no server-side rendering, and leaves the token with whoever has it. |
 | D15 | Notifications are **outbound webhooks** (JSON). | Home Assistant, ntfy, Apprise and chat tools all accept one; no integration to maintain. |
 | D16 | Configuration is one TOML file validated at start-up. Secrets are never written in it: each one comes from a file (`*_file`) or an environment variable (`*_env`). `check` prints the effective configuration with secrets masked. | Docker secrets and systemd credentials both work; the file can be pasted into a bug report as is; a typo fails at start, not at 3 a.m. |
 | D17 | Stock Immich is a first-class target, tested in CI against a real server, as is Noodle Gallery. | A mode the author does not run daily only stays working if CI runs it. |
@@ -157,7 +157,7 @@ flowchart LR
 | `sync` | One pass: runs the steps in order, applies plans, writes the run report |
 | `state` | SQLite access and migrations |
 | `daemon` | Scheduler, signals, the daemon's loop |
-| `api` | HTTP endpoints and Prometheus metrics |
+| `api` | HTTP endpoints, the status page and Prometheus metrics |
 | `notify` | Webhook delivery, rate limiting of repeated alerts |
 | `cli` | `run`, `daemon`, `auth`, `check`, `status`, `trigger`, `accept-deletions`, `reconcile` |
 
@@ -269,6 +269,7 @@ Each one is backed by at least one test named after it.
 
 | Method and path | Purpose |
 | --- | --- |
+| `GET /` | The status page, without the token |
 | `GET /healthz` | Liveness |
 | `GET /api/v1/status` | Per account: session state, last successful read; last and next run; brake state; pending deletions |
 | `GET /api/v1/runs?limit=` | Recent run reports |
