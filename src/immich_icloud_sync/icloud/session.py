@@ -20,6 +20,7 @@ from pyicloud.exceptions import (
     PyiCloudEndpointGoneException,
     PyiCloudException,
     PyiCloudFailedLoginException,
+    PyiCloudTrustedDeviceChallengeRequiredException,
 )
 
 from immich_icloud_sync.icloud.cloudkit import (
@@ -165,20 +166,35 @@ def sign_in(
 def _second_factor(api: Any, prompts: Prompts) -> None:
     if api.security_key_names:
         raise SignInFailed("the account signs in with a security key, not supported")
+    _ask_for_code(api, prompts)
+    refused = 0
+    while True:
+        try:
+            if api.validate_2fa_code(prompts.code().replace(" ", "")):
+                break
+            spent = False
+        except PyiCloudTrustedDeviceChallengeRequiredException:
+            spent = True
+        refused += 1
+        if refused == CODE_ATTEMPTS:
+            raise SignInFailed(f"the code was refused {CODE_ATTEMPTS} times")
+        if spent:
+            # pyicloud's trusted-device challenge is single-use: a refused code spends it (F26)
+            prompts.tell("Apple refused the code.")
+            _ask_for_code(api, prompts)
+        else:
+            prompts.tell("Apple refused the code; try again.")
+    if not api.is_trusted_session:
+        api.trust_session()
+
+
+def _ask_for_code(api: Any, prompts: Prompts) -> None:
     if api.request_2fa_code():
         where = {"trusted_device": " on your Apple devices", "sms": " by text message"}
         prompts.tell(f"Apple sent a code{where.get(api.two_factor_delivery_method, '')}.")
     else:
         api.use_existing_trusted_device_code()
         prompts.tell("Allow the sign-in on one of your Apple devices to see the code.")
-    refused = 0
-    while not api.validate_2fa_code(prompts.code().replace(" ", "")):
-        refused += 1
-        if refused == CODE_ATTEMPTS:
-            raise SignInFailed(f"the code was refused {CODE_ATTEMPTS} times")
-        prompts.tell("Apple refused the code; try again.")
-    if not api.is_trusted_session:
-        api.trust_session()
 
 
 def _private_directory(directory: Path) -> None:
