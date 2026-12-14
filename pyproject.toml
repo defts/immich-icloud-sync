@@ -17,7 +17,7 @@ urls = { Source = "https://github.com/defts/immich-icloud-sync", Documentation =
 dependencies = [
     "httpx>=0.28",
     "pydantic>=2.11",
-    "pyicloud>=2026.11.2,<2027",
+    "pyicloud>=2026.12.1,<2027",
 ]
 
 [project.scripts]

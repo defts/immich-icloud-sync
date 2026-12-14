@@ -13,6 +13,7 @@ from pyicloud.exceptions import (
     PyiCloudEndpointGoneException,
     PyiCloudException,
     PyiCloudFailedLoginException,
+    PyiCloudTrustedDeviceChallengeRequiredException,
 )
 
 from immich_icloud_sync.icloud.cloudkit import CloudKitError, SessionExpired
@@ -174,6 +175,7 @@ class Service:
     delivery = "trusted_device"
     code_requested = True
     codes: tuple[str, ...] = ("123456",)
+    single_use = False  # a refused code spends the challenge, as pyicloud's trusted-device one
 
     def __init__(self, apple_id: str, password: str | None = None, **options: Any) -> None:
         if self.failure:
@@ -181,6 +183,7 @@ class Service:
         self.apple_id, self.password, self.options = apple_id, password, options
         self.authenticated = self.trusted_now = self.existing_code = False
         self.tried: list[str] = []
+        self.requests = 0
         self.instances.append(self)
         self.params = {"clientId": "c"}
         self.data = {"dsInfo": {"dsid": "42"}}
@@ -197,6 +200,7 @@ class Service:
         return f"https://{name}.icloud.test:443"
 
     def request_2fa_code(self) -> bool:
+        self.requests += 1
         return self.code_requested
 
     @property
@@ -208,6 +212,8 @@ class Service:
 
     def validate_2fa_code(self, code: str) -> bool:
         self.tried.append(code)
+        if code not in self.codes and self.single_use:
+            raise PyiCloudTrustedDeviceChallengeRequiredException("request a new verification code")
         return code in self.codes
 
     def trust_session(self) -> None:
@@ -340,19 +346,40 @@ def test_a_code_sent_by_text_says_so(tmp_path: Path, service: type[Service]) -> 
     assert person.told == ["Apple sent a code by text message."]
 
 
-def test_a_wrong_code_can_be_typed_again(tmp_path: Path, service: type[Service]) -> None:
+def test_a_refused_code_can_be_typed_again(tmp_path: Path, service: type[Service]) -> None:
     service.requires_2fa = True
 
     sign_in(APPLE_ID, tmp_path, person := Person("000000", "123456"), service=service)
 
     assert service.instances[0].tried == ["000000", "123456"]
+    assert service.instances[0].requests == 1
     assert person.told[-1] == "Apple refused the code; try again."
+
+
+def test_a_spent_challenge_asks_apple_for_a_new_code(
+    tmp_path: Path, service: type[Service]
+) -> None:
+    service.requires_2fa, service.single_use = True, True
+
+    sign_in(APPLE_ID, tmp_path, person := Person("000000", "123456"), service=service)
+
+    assert service.instances[0].tried == ["000000", "123456"]
+    assert service.instances[0].requests == 2  # pyicloud's challenge is single-use (F26)
+    assert person.told[-2:] == [
+        "Apple refused the code.",
+        "Apple sent a code on your Apple devices.",
+    ]
 
 
 @pytest.mark.parametrize(
     ("scenario", "codes", "message"),
     [
         ({"requires_2fa": True}, ("1", "2", "3"), "the code was refused 3 times"),
+        (
+            {"requires_2fa": True, "single_use": True},
+            ("1", "2", "3"),
+            "the code was refused 3 times",
+        ),
         (
             {"failure": PyiCloudFailedLoginException("x")},
             (),
