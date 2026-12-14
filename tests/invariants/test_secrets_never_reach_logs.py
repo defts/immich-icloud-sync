@@ -1,9 +1,9 @@
 """Design §8.8: secrets never reach logs, API responses or webhooks.
 
-The secrets are the Immich API keys, the API's token, and the path and query of a webhook's URL,
-where services keep theirs. What the commands print, what the daemon's API answers, what the
-journal keeps and what webhooks carry are checked. That iCloud's errors are told without their
-URLs is checked in `tests/icloud/test_session.py`.
+The secrets are the Immich API keys, the API's tokens, the Apple password given to sign in from
+the API, and the path and query of a webhook's URL, where services keep theirs. What the commands
+print, what the daemon's API answers, what the journal keeps and what webhooks carry are checked.
+That iCloud's errors are told without their URLs is checked in `tests/icloud/test_session.py`.
 """
 
 import json
@@ -19,6 +19,7 @@ from tests.fakes.command import BOB_KEY, CONFIG, SECRETS, Person, Result, run_co
 from tests.fakes.daemon import daemon, finished, free_port, wait_for
 from tests.fakes.icloud import ALICE, FakeICloud, photo
 from tests.fakes.immich import assets_server, server
+from tests.fakes.sign_in import Apple, Pending
 
 ALICE_KEY = SECRETS["KEY_ALICE"]
 KEYS = {ALICE_KEY: "alice", BOB_KEY: "bob"}
@@ -136,3 +137,33 @@ def test_the_daemon_api_the_journal_and_webhooks_carry_no_secret(tmp_path: Path)
     for text in (result.out, result.err, journal, *seen, *(body.decode() for body in sent)):
         for secret in (ALICE_KEY, BOB_KEY, API_TOKEN, HOOK_SECRET):
             assert secret not in text
+
+
+def test_a_password_given_to_sign_in_is_never_answered_nor_printed(tmp_path: Path) -> None:
+    password = "apple-password-42"
+    apple = Apple(Pending(), good=password)
+    port = free_port()
+    (tmp_path / "sign-in.token").write_text("sign-in-secret\n")
+    config = CONFIG + (
+        f'\n[api]\nlisten = "127.0.0.1:{port}"\nsign_in_token_file = "sign-in.token"\n'
+    )
+    answers: list[str] = []
+
+    def script(trigger: Trigger) -> None:  # noqa: ARG001
+        wait_for(lambda: finished(tmp_path) == 1)
+        bearer = {"Authorization": "Bearer sign-in-secret"}
+        path = "/api/v1/accounts/bob/sign-in"
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=bearer) as api:
+            for given in ("wrong", password):
+                answers.append(api.post(path, json={"password": given}).text)
+            answers.append(api.get(path).text)
+            answers.append(api.post(f"{path}/code", json={"code": "1"}).text)
+            answers.append(api.get("/api/v1/status").text)
+            answers.append(api.delete(path).text)
+
+    result = daemon(tmp_path, script, config=config, begin=apple)
+
+    assert len(answers) == 6
+    for text in (*answers, result.out, result.err):
+        assert password not in text
+        assert "sign-in-secret" not in text

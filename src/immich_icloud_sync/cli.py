@@ -18,16 +18,24 @@ import httpx
 
 from immich_icloud_sync import PROGRAM
 from immich_icloud_sync.api.server import ListenFailed
+from immich_icloud_sync.api.sign_in import Begin
 from immich_icloud_sync.api.views import status_text
 from immich_icloud_sync.config.load import ConfigError, load_config
 from immich_icloud_sync.config.model import Account, Config
+from immich_icloud_sync.daemon.guard import SessionGuard
 from immich_icloud_sync.daemon.schedule import format_interval
-from immich_icloud_sync.daemon.service import Signals, install_signals, serve
+from immich_icloud_sync.daemon.service import (
+    Signals,
+    install_signals,
+    serve,
+    signed_in_by_account,
+)
 from immich_icloud_sync.icloud.adapter import CloudKitPhotos
 from immich_icloud_sync.icloud.port import ICloudPhotos
 from immich_icloud_sync.icloud.session import (
     Prompts,
     SignInFailed,
+    begin_sign_in,
     open_session,
     session_directory,
     sign_in,
@@ -69,6 +77,7 @@ class Context:
     now: Callable[[], datetime]
     signals: Signals  # how `daemon` hears SIGUSR1, SIGTERM and SIGINT
     transport: httpx.BaseTransport | None = None  # to Immich and webhooks; None for the network
+    begin_sign_in: Begin = begin_sign_in  # a sign-in from the daemon's API
 
 
 def icloud_session(account: Account, data_dir: Path) -> ICloudPhotos:
@@ -246,12 +255,16 @@ def _run(config: Config, context: Context, *, full: bool) -> int:
 def _daemon(config: Config, context: Context) -> int:
     with one_at_a_time(config.data_dir), StateStore.open(config.state_file) as state:
         notifier = _notifier(config, context, state)
+        guard = SessionGuard()  # keeps passes and sign-ins from the API off the same account
+        connect = guard.connecting(_connect(config, context))
 
         def one_pass(full: bool, reason: str) -> None:  # noqa: FBT001 — the daemon's call
             moment = context.now().astimezone()
             _say(context, f"Pass at {moment:%Y-%m-%d %H:%M:%S}, {reason}{', full' if full else ''}")
             try:
-                passes = _pass(config, context, state, notifier, full=full, reason=reason)
+                passes = _pass(
+                    config, context, state, notifier, full=full, reason=reason, connect=connect
+                )
             except (ServerProblems, ImmichUnreachable) as error:
                 problems = error.problems if isinstance(error, ServerProblems) else (str(error),)
                 _say(context, *(f"error: {problem}" for problem in problems), "")
@@ -259,10 +272,18 @@ def _daemon(config: Config, context: Context) -> int:
             except Exception as error:
                 _say(context, f"error: {type(error).__name__}: {error}", "")
                 return
+            finally:
+                guard.passed()
             _say(context, "", *render_results(passes).splitlines(), "")
 
         serve(
-            config, one_pass, signals=context.signals, now=context.now, tell=partial(_say, context)
+            config,
+            one_pass,
+            signals=context.signals,
+            now=context.now,
+            tell=partial(_say, context),
+            begin=context.begin_sign_in,
+            guard=guard,
         )
     return OK
 
@@ -275,6 +296,7 @@ def _pass(
     *,
     full: bool,
     reason: str,
+    connect: Connect | None = None,
 ) -> list[AccountPass]:
     """One pass, journaled; Immich not ready or out of reach raises."""
 
@@ -286,7 +308,7 @@ def _pass(
             _say(context, f"Immich {check.version} at {config.immich.url}", "")
             return run_pass(
                 config.accounts,
-                _connect(config, context),
+                connect or _connect(config, context),
                 immich=clients,
                 state=state,
                 workdir=workdir,
@@ -314,7 +336,7 @@ def _notifier(config: Config, context: Context, state: StateStore) -> Notifier:
 def _status(config: Config, context: Context) -> int:
     with StateStore.reader(config.state_file) as state:
         runs, read_at = state.runs(RUNS_KEPT), state.read_at()
-    _say(context, *status_text(runs, read_at=read_at))
+    _say(context, *status_text(runs, read_at=read_at, signed_in=signed_in_by_account(config)))
     finished = [run for run in runs if run.finished_at is not None]
     return OK if finished and finished[0].outcome == "ok" else FAILED
 
@@ -413,6 +435,9 @@ def _describe_config(path: Path, config: Config) -> list[str]:
         "schedule.full_scan": config.schedule.full_scan or "off",
         "api.listen": _address(config.api.listen),
         "api.token": f"from {config.api.token.source}" if config.api.token else "none",
+        "api.sign_in_token": (
+            f"from {config.api.sign_in_token.source}" if config.api.sign_in_token else "none"
+        ),
     }
     width = max(map(len, settings))
     lines = [f"Configuration {path}"]

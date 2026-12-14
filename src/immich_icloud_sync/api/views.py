@@ -44,15 +44,17 @@ def status_view(
     next_pass: datetime | None,
     next_full: datetime | None,
     read_at: Mapping[str, datetime] | None = None,
+    signed_in: Mapping[str, datetime] | None = None,
 ) -> dict[str, Any]:
-    """`runs` the latest first; `read_at` when each library was last read to the end."""
+    """`runs` the latest first; `read_at` when each library was last read to the end;
+    `signed_in` when each account last signed in."""
     finished = [run for run in runs if run.finished_at is not None]
     return {
         "running": running,
         "next_pass": next_pass.isoformat() if next_pass else None,
         "next_full_scan": next_full.isoformat() if next_full else None,
         "last_run": _last(finished[0]) if finished else None,
-        "accounts": _accounts(finished, read_at or {}),
+        "accounts": _accounts(finished, read_at or {}, signed_in or {}),
         "deletions": _deletions(finished),
     }
 
@@ -61,6 +63,7 @@ def status_text(
     runs: Sequence[RunRecord],
     zone: tzinfo | None = None,
     read_at: Mapping[str, datetime] | None = None,
+    signed_in: Mapping[str, datetime] | None = None,
 ) -> list[str]:
     """What `status` prints: the last pass, each account, the passes of late; `runs` the latest
     first, times in `zone`, the local one by default."""
@@ -77,9 +80,13 @@ def status_text(
             f"  {held['held']} deletions held by the brake: "
             f"accept them with `{PROGRAM} accept-deletions`"
         )
-    for account in _accounts(finished, read_at or {}):
+    for account in _accounts(finished, read_at or {}, signed_in or {}):
         if account["readable"]:
             lines.append(f"  {account['account']}: read")
+            continue
+        if account["signed_in"]:
+            at = _when(datetime.fromisoformat(account["signed_in"]), zone)
+            lines.append(f"  {account['account']}: signed in at {at}, read at the next pass")
             continue
         since = account["last_read"]
         read = (
@@ -124,7 +131,7 @@ def metrics_view(runs: Sequence[RunRecord], *, running: bool, next_pass: datetim
         "1 while the brake holds deletions",
         [("", int(_deletions(finished)["brake"]))],
     )
-    accounts = _accounts(finished, {})
+    accounts = _accounts(finished, {}, {})
     lines += _gauge(
         "account_readable",
         "1 when the account's iCloud was read by the last pass",
@@ -182,13 +189,18 @@ def _when(moment: datetime, zone: tzinfo | None) -> str:
 
 
 def _accounts(
-    finished: Sequence[RunRecord], read_at: Mapping[str, datetime]
+    finished: Sequence[RunRecord],
+    read_at: Mapping[str, datetime],
+    signed_in: Mapping[str, datetime],
 ) -> list[dict[str, Any]]:
     """Each account of the last pass that read iCloud, and when it was last read: by the
-    journal, or by its personal library's cursor, which outlives the journal."""
+    journal, or by its personal library's cursor, which outlives the journal. An account that
+    pass could not read counts as read once its cursor is newer (a pass running now read it), and
+    as signed in once it signed in after that pass started."""
     reads = [run for run in finished if "accounts" in run.summary]
     if not reads:
         return []
+    last = reads[0]
     found = []
     for account in reads[0].summary["accounts"]:
         name = account["account"]
@@ -207,16 +219,27 @@ def _accounts(
         cursor = read_at.get(f"personal:{name}")
         if cursor is not None and (last_read is None or cursor.isoformat() > last_read):
             last_read = cursor.isoformat()
+        readable, problem = not account["unavailable"], account["unavailable"]
+        if not readable and cursor is not None and cursor > _finished(last):
+            readable, problem = True, None
+        signed = signed_in.get(name)
+        signed_since = not readable and signed is not None and signed > last.started_at
         found.append(
             {
                 "account": name,
-                "readable": not account["unavailable"],
-                "sign_in": account["sign_in"],
-                "problem": account["unavailable"],
+                "readable": readable,
+                "sign_in": bool(account["sign_in"]) and not readable and not signed_since,
+                "signed_in": signed.isoformat() if signed is not None and signed_since else None,
+                "problem": problem,
                 "last_read": last_read,
             }
         )
     return found
+
+
+def _finished(run: RunRecord) -> datetime:
+    assert run.finished_at is not None  # noqa: S101 — only finished passes are given
+    return run.finished_at
 
 
 def _gauge(name: str, help_text: str, samples: Sequence[tuple[str, float]]) -> list[str]:

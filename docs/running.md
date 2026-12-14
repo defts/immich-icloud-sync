@@ -21,6 +21,13 @@ only once it succeeds: one that fails, or is stopped, leaves the session as it w
 is asked again and counts as no attempt. When Apple wants the account to accept new iCloud terms,
 `auth` says so: accept them on one of the account's devices or at icloud.com, then run it again.
 
+With a sign-in token (`[api] sign_in_token_file`), an account can sign in from the
+[status page](#status-page) instead: its **Sign in** button opens a form under the account, for the
+password, then the two-factor code. Apple sends the code once the sign-in is allowed on one of the
+account's devices, or by text message when it is not; the page follows it. The account shows as
+signed in at once, and the next pass reads it. `/#sign-in=<account>` opens the form of that account
+directly, for a link sent when its session expired.
+
 ## Docker
 
 [examples/compose.yaml](../examples/compose.yaml) runs the daemon next to Immich. The image
@@ -133,7 +140,9 @@ is said in the pass's results, and read again at the weekly full read.
 
 The daemon serves a status page at the root of its API, `http://127.0.0.1:8787/` by default: what
 runs now and next, each account, the deletions the brake holds, and the last passes, library by
-library. An account to sign in again, or deletions to accept, come with the command to run.
+library. An account to sign in again comes with a **Sign in** button when the browser keeps the
+sign-in token and the page is served over HTTPS or opened on this machine, with the command to run
+otherwise; deletions to accept come with the command to run.
 **Sync now** and **Full read** ask for a pass; accepting deletions stays a command.
 
 The page holds no data: it reads the API from the browser. When the API has a token, the page asks
@@ -148,11 +157,18 @@ but `/healthz` and the status page needs `Authorization: Bearer <token>`.
 | --- | --- |
 | `GET /` | The status page. |
 | `GET /healthz` | `ok`, while the daemon runs. |
-| `GET /api/v1/status` | Whether a pass runs; the next pass and full read; the last pass; each account, whether it was read, why not, and when it last was. |
+| `GET /api/v1/status` | Whether a pass runs; the next pass and full read; the last pass; each account, whether it was read, why not, when it last was, and whether it signed in since; `can_sign_in`: whether the token given can sign accounts in. |
 | `GET /api/v1/runs?limit=20` | The last passes (up to 100), the latest first, with what each library became. |
 | `GET /metrics` | Prometheus metrics. |
 | `POST /api/v1/sync` | Asks for a pass; `{"full": true}` for a full read. A request during a pass queues one more. Answers 202. |
 | `POST /api/v1/deletions/accept` | Lets the deletions the brake holds go at the next pass, as `accept-deletions` does. |
+| `POST /api/v1/accounts/<account>/sign-in` | With the sign-in token: `{"password": "…"}` signs the account in, as `auth` does. Answers `{"signed_in": true}`, or `{"signed_in": false, "message": "…"}` when Apple asks for a code. |
+| `GET /api/v1/accounts/<account>/sign-in` | With the sign-in token: where the sign-in that waits for a code stands: `asking` while Apple waits for the person to allow it on a device, then `message` (where the code comes) or `error`. |
+| `POST /api/v1/accounts/<account>/sign-in/code` | With the sign-in token: `{"code": "…"}`, the two-factor code of the sign-in that waits for it. 422 when Apple refused it: give it again, or the one Apple sends anew; 425 when Apple has not sent the code yet; 400 with what went wrong when the sign-in ends; 409 when no sign-in waits. |
+| `DELETE /api/v1/accounts/<account>/sign-in` | With the sign-in token: gives up the sign-in that waits. |
+
+A sign-in is refused with 409 while a pass reads the account, with 429 after three refused
+passwords, and with 403 to the token.
 
 `immich-icloud-sync trigger` sends that request to the daemon of the configuration.
 

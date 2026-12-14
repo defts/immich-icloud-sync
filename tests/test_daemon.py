@@ -19,6 +19,7 @@ from tests.fakes.command import CONFIG, run_command
 from tests.fakes.daemon import BOB, KEYS, daemon, finished, free_port, icloud, wait_for
 from tests.fakes.icloud import ALICE, FakeICloud, photo
 from tests.fakes.immich import assets_server, server
+from tests.fakes.sign_in import Apple, Pending
 
 HOOK = '\n[[notify]]\nurl = "https://hooks.example.com/abc"\n'
 
@@ -377,3 +378,60 @@ def test_a_pass_stopped_by_something_unexpected_is_told_and_the_daemon_goes_on(
 
     assert result.code == 0
     assert "error: OSError: No space left on device" in result.out.splitlines()
+
+
+def test_an_account_signs_in_from_the_api_and_waits_for_the_next_pass(tmp_path: Path) -> None:
+    port = free_port()
+    (tmp_path / "api.token").write_text("api-secret\n")
+    (tmp_path / "sign-in.token").write_text("sign-in-secret\n")
+    config = CONFIG + (
+        f'\n[api]\nlisten = "127.0.0.1:{port}"\ntoken_file = "api.token"\n'
+        'sign_in_token_file = "sign-in.token"\n'
+    )
+    seen: dict[str, Any] = {}
+
+    def script(trigger: Trigger) -> None:  # noqa: ARG001
+        wait_for(lambda: finished(tmp_path) == 1)
+        bearer = {"Authorization": "Bearer sign-in-secret"}
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=bearer) as api:
+            seen["before"] = api.get("/api/v1/status").json()
+            seen["answer"] = api.post(
+                "/api/v1/accounts/bob/sign-in", json={"password": "secret"}
+            ).json()
+            seen["after"] = api.get("/api/v1/status").json()
+
+    apple = Apple()
+    result = daemon(
+        tmp_path, script, config=config, accounts={"alice": icloud()["alice"]}, begin=apple
+    )
+
+    assert result.out.splitlines()[1] == (
+        f"API at http://127.0.0.1:{port}, accounts can sign in there"
+    )
+    assert seen["before"]["can_sign_in"]
+    assert seen["answer"] == {"account": "bob", "signed_in": True}
+    assert apple.begun == [("bob@example.com", tmp_path / "data" / "sessions" / "bob", "secret")]
+    bob = seen["after"]["accounts"][1]
+    assert (bob["account"], bob["readable"], bob["sign_in"]) == ("bob", False, False)
+    assert bob["signed_in"] is not None
+    assert "bob@example.com" not in json.dumps(seen)  # no Apple ID in the API
+    assert finished(tmp_path) == 1  # signing in asks for no pass
+
+
+def test_a_sign_in_waiting_when_the_daemon_stops_is_given_up(tmp_path: Path) -> None:
+    port = free_port()
+    (tmp_path / "sign-in.token").write_text("sign-in-secret\n")
+    config = CONFIG + (
+        f'\n[api]\nlisten = "127.0.0.1:{port}"\nsign_in_token_file = "sign-in.token"\n'
+    )
+    pending = Pending()
+
+    def script(trigger: Trigger) -> None:  # noqa: ARG001
+        wait_for(lambda: finished(tmp_path) == 1)
+        bearer = {"Authorization": "Bearer sign-in-secret"}
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=bearer) as api:
+            api.post("/api/v1/accounts/bob/sign-in", json={"password": "secret"})
+
+    daemon(tmp_path, script, config=config, begin=Apple(pending))
+
+    assert pending.closed

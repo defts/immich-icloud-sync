@@ -2,13 +2,16 @@
 
 A session lives in `<data_dir>/sessions/<account>`, readable by its owner alone. The password is
 asked when signing in and never stored. A sign-in starts afresh beside the session, and takes its
-place once Apple trusts it. Nothing but this module touches pyicloud.
+place once Apple trusts it, marked with the moment it did. Nothing but this module touches
+pyicloud.
 """
 
 import shutil
 from collections.abc import Callable, Iterator, Mapping
+from contextlib import suppress
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import requests
 from pyicloud import PyiCloudService
@@ -40,6 +43,7 @@ CHUNK = 1 << 20
 CODE_ATTEMPTS = 3
 SIGNING_IN = ".signing-in"  # beside the session: where a sign-in starts afresh (F27)
 REPLACED = ".replaced"  # beside the session: the one a sign-in replaces, while it does
+SIGNED_IN = "signed-in"  # in a session: when it was signed in
 
 type Service = Callable[..., Any]  # PyiCloudService, or a stand-in in tests
 type Client = Callable[[str, Any, dict[str, Any]], Any]  # CloudKitContainerClient, or a stand-in
@@ -47,6 +51,29 @@ type Client = Callable[[str, Any, dict[str, Any]], Any]  # CloudKitContainerClie
 
 class SignInFailed(Exception):
     """Signing in did not give a session the tool can keep."""
+
+
+class PasswordRefused(SignInFailed):
+    """Apple refused the Apple ID or the password: the failure that guessing causes."""
+
+
+class SigningIn(PyiCloudService):
+    """PyiCloudService that asks for no two-factor code while it checks the password.
+
+    pyicloud asks for one as soon as Apple accepts the password, and with a trusted device that
+    can wait until the person allows the sign-in on it (F29). Deferred, the password is answered
+    at once, and `PendingSignIn.ask` asks for the code when the caller is ready to wait.
+    """
+
+    def __init__(self, *args: Any, **options: Any) -> None:
+        self.deferring_code = True
+        super().__init__(*args, **options)
+        self.deferring_code = False
+
+    def request_2fa_code(self) -> bool:
+        if self.deferring_code:
+            return True
+        return bool(super().request_2fa_code())
 
 
 class Prompts(Protocol):
@@ -146,7 +173,7 @@ def open_session(
 
 
 def sign_in(
-    apple_id: str, directory: Path, prompts: Prompts, *, service: Service = PyiCloudService
+    apple_id: str, directory: Path, prompts: Prompts, *, service: Service = SigningIn
 ) -> None:
     """Sign in with the password and a two-factor code, and keep the session in `directory`.
 
@@ -154,67 +181,152 @@ def sign_in(
     (F27), and takes the session's place only once Apple trusts it: a sign-in that fails, or is
     stopped, leaves the session as it was.
     """
+    pending = begin_sign_in(apple_id, directory, prompts.password(apple_id), service=service)
+    if pending is None:
+        return
+    try:
+        prompts.tell(pending.ask())
+        while (entered := pending.enter(_code(prompts))) != "signed in":
+            if entered == "spent":  # pyicloud's trusted-device challenge is single-use (F26)
+                prompts.tell("Apple refused the code.")
+                prompts.tell(pending.ask())
+            else:
+                prompts.tell("Apple refused the code; try again.")
+    finally:
+        pending.close()  # nothing left to close once signed in
+
+
+def begin_sign_in(
+    apple_id: str, directory: Path, password: str, *, service: Service = SigningIn
+) -> "PendingSignIn | None":
+    """Give Apple the password, from an empty directory beside `directory`: None once the
+    session took the place of `directory`, else the sign-in that waits for a two-factor code.
+    The password goes to Apple and is never kept."""
     fresh = directory.with_name(directory.name + SIGNING_IN)
     shutil.rmtree(fresh, ignore_errors=True)
     _private_directory(fresh)
     try:
-        _sign_in(apple_id, fresh, prompts, service)
-    except BaseException:  # Ctrl+C at a prompt too
+        pending = _give_password(service, apple_id, password, fresh, directory)
+    except BaseException:  # Ctrl+C too
         shutil.rmtree(fresh, ignore_errors=True)
         raise
+    if pending is None:
+        _take_place(fresh, directory)
+    return pending
+
+
+def _give_password(
+    service: Service, apple_id: str, password: str, fresh: Path, directory: Path
+) -> "PendingSignIn | None":
+    try:
+        api = service(apple_id, password, cookie_directory=str(fresh), with_family=False)
+    except PyiCloudAccountLockedException:
+        raise SignInFailed("Apple says the account is locked") from None
+    except PyiCloudFailedLoginException:
+        raise PasswordRefused("Apple refused the Apple ID or the password") from None
+    except (PyiCloudException, requests.RequestException) as error:
+        raise SignInFailed(str(_failure(error))) from None
+    if api.requires_2fa:
+        if api.security_key_names:
+            raise SignInFailed("the account signs in with a security key, not supported")
+        return PendingSignIn(api, fresh, directory)
+    if api.requires_2sa:
+        raise SignInFailed("the account uses the older two-step verification, not supported")
+    if not api.is_trusted_session:
+        raise SignInFailed("Apple did not trust the session")
+    return None
+
+
+type Entered = Literal["signed in", "refused", "spent"]
+
+
+class PendingSignIn:
+    """A sign-in whose password Apple accepted, waiting for its two-factor code.
+
+    It works in its own directory, which takes the session's place once Apple trusts it; closed,
+    it leaves the session as it was.
+    """
+
+    def __init__(self, api: Any, fresh: Path, directory: Path) -> None:
+        self._api = api
+        self._fresh = fresh
+        self._directory = directory
+        self._refused = 0
+        self.closed = False
+
+    def ask(self) -> str:
+        """Ask Apple for a code, and say where it comes. With a trusted device, this can wait
+        until the person allows the sign-in on it (F29)."""
+        try:
+            return _ask_for_code(self._api)
+        except (PyiCloudException, requests.RequestException) as error:
+            self.close()
+            raise SignInFailed(
+                f"Apple sent no code ({type(error).__name__}): wait a few minutes, then sign in "
+                "again"
+            ) from None
+
+    def enter(self, code: str) -> Entered:
+        """Try a code. "refused": give the code again; "spent": Apple's challenge ended with the
+        refusal, so `ask` for a new code (F26). The third refusal, or a failure to reach Apple,
+        ends the sign-in."""
+        try:
+            accepted, spent = self._validate(code)
+        except (PyiCloudException, requests.RequestException) as error:  # Apple, after the code
+            self.close()
+            raise SignInFailed(str(_failure(error))) from None
+        if not accepted:
+            self._refused += 1
+            if self._refused == CODE_ATTEMPTS:
+                self.close()
+                raise SignInFailed(f"the code was refused {CODE_ATTEMPTS} times")
+            return "spent" if spent else "refused"
+        if not self._api.is_trusted_session:
+            self.close()
+            raise SignInFailed("Apple did not trust the session")
+        _take_place(self._fresh, self._directory)
+        self.closed = True
+        return "signed in"
+
+    def _validate(self, code: str) -> tuple[bool, bool]:
+        """Whether Apple accepted the code, and whether its refusal spent the challenge."""
+        try:
+            accepted = bool(self._api.validate_2fa_code(code))
+        except PyiCloudTrustedDeviceChallengeRequiredException:
+            return False, True
+        if accepted and not self._api.is_trusted_session:
+            self._api.trust_session()
+        return accepted, False
+
+    def close(self) -> None:
+        """Give the sign-in up: its connection to Apple's trusted-device bridge closes, and what
+        it wrote goes. A prompt already on the devices stays until it is dismissed or expires."""
+        if self.closed:
+            return
+        self.closed = True
+        with suppress(PyiCloudException, requests.RequestException):
+            # pyicloud has no public way to end the trusted-device challenge it holds open
+            self._api._clear_trusted_device_bridge_state()
+        shutil.rmtree(self._fresh, ignore_errors=True)
+
+
+def signed_in_at(directory: Path) -> datetime | None:
+    """When the session in `directory` was signed in, if it was since it began to be marked."""
+    try:
+        return datetime.fromisoformat((directory / SIGNED_IN).read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return None
+
+
+def _take_place(fresh: Path, directory: Path) -> None:
+    """Put the session signed in in `fresh` in the place of `directory`'s, marked signed in."""
+    (fresh / SIGNED_IN).write_text(f"{datetime.now(UTC).isoformat()}\n", encoding="utf-8")
     replaced = directory.with_name(directory.name + REPLACED)
     shutil.rmtree(replaced, ignore_errors=True)
     if directory.exists():
         directory.rename(replaced)
     fresh.rename(directory)
     shutil.rmtree(replaced, ignore_errors=True)
-
-
-def _sign_in(apple_id: str, directory: Path, prompts: Prompts, service: Service) -> None:
-    try:
-        api = service(
-            apple_id, prompts.password(apple_id), cookie_directory=str(directory), with_family=False
-        )
-    except PyiCloudAccountLockedException:
-        raise SignInFailed("Apple says the account is locked") from None
-    except PyiCloudFailedLoginException:
-        raise SignInFailed("Apple refused the Apple ID or the password") from None
-    except (PyiCloudException, requests.RequestException) as error:
-        raise SignInFailed(str(_failure(error))) from None
-    try:
-        if api.requires_2fa:
-            _second_factor(api, prompts)
-        elif api.requires_2sa:
-            raise SignInFailed("the account uses the older two-step verification, not supported")
-    except (PyiCloudException, requests.RequestException) as error:  # Apple, after the code
-        raise SignInFailed(str(_failure(error))) from None
-    if not api.is_trusted_session:
-        raise SignInFailed("Apple did not trust the session")
-
-
-def _second_factor(api: Any, prompts: Prompts) -> None:
-    if api.security_key_names:
-        raise SignInFailed("the account signs in with a security key, not supported")
-    _ask_for_code(api, prompts)
-    refused = 0
-    while True:
-        try:
-            if api.validate_2fa_code(_code(prompts)):
-                break
-            spent = False
-        except PyiCloudTrustedDeviceChallengeRequiredException:
-            spent = True
-        refused += 1
-        if refused == CODE_ATTEMPTS:
-            raise SignInFailed(f"the code was refused {CODE_ATTEMPTS} times")
-        if spent:
-            # pyicloud's trusted-device challenge is single-use: a refused code spends it (F26)
-            prompts.tell("Apple refused the code.")
-            _ask_for_code(api, prompts)
-        else:
-            prompts.tell("Apple refused the code; try again.")
-    if not api.is_trusted_session:
-        api.trust_session()
 
 
 def _code(prompts: Prompts) -> str:
@@ -225,13 +337,12 @@ def _code(prompts: Prompts) -> str:
             return code
 
 
-def _ask_for_code(api: Any, prompts: Prompts) -> None:
+def _ask_for_code(api: Any) -> str:
     if api.request_2fa_code():
         where = {"trusted_device": " on your Apple devices", "sms": " by text message"}
-        prompts.tell(f"Apple sent a code{where.get(api.two_factor_delivery_method, '')}.")
-    else:
-        api.use_existing_trusted_device_code()
-        prompts.tell("Allow the sign-in on one of your Apple devices to see the code.")
+        return f"Apple sent a code{where.get(api.two_factor_delivery_method, '')}."
+    api.use_existing_trusted_device_code()
+    return "Allow the sign-in on one of your Apple devices to see the code."
 
 
 def _private_directory(directory: Path) -> None:

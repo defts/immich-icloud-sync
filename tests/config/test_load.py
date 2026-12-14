@@ -364,6 +364,33 @@ def test_unclear_daemon_settings_are_refused(tmp_path: Path, text: str, problem:
     assert problems(tmp_path, ACCOUNTS + text) == [problem]
 
 
+def test_signing_in_from_the_status_page_is_off_by_default(tmp_path: Path) -> None:
+    api = load(tmp_path, ACCOUNTS).api
+
+    assert api.sign_in_token is None
+
+
+@pytest.mark.parametrize(
+    "source", ['sign_in_token_file = "sign-in.token"', 'sign_in_token_env = "SIGN_IN_TOKEN"']
+)
+def test_a_sign_in_token_turns_signing_in_on(tmp_path: Path, source: str) -> None:
+    (tmp_path / "api.token").write_text("api-secret\n")
+    (tmp_path / "sign-in.token").write_text("sign-in-secret\n")
+    text = ACCOUNTS + f'[api]\nlisten = "0.0.0.0:8787"\ntoken_file = "api.token"\n{source}\n'
+
+    api = load(tmp_path, text, {**ENVIRON, "SIGN_IN_TOKEN": "sign-in-secret"}).api
+
+    assert api.sign_in_token is not None
+    assert api.sign_in_token.reveal() == "sign-in-secret"
+
+
+def test_the_sign_in_token_has_to_differ_from_the_token(tmp_path: Path) -> None:
+    (tmp_path / "api.token").write_text("same\n")
+    text = ACCOUNTS + '[api]\ntoken_file = "api.token"\nsign_in_token_file = "api.token"\n'
+
+    assert problems(tmp_path, text) == ["api: the sign-in token has to differ from the token"]
+
+
 def test_deletions_are_off_by_default(tmp_path: Path) -> None:
     deletions = load(tmp_path, ACCOUNTS).deletions
 

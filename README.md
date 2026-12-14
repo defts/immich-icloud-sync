@@ -42,7 +42,8 @@ edits, favourites, hiding and, if you turn them on, deletions follow Photos. See
 - **Takes over.** Photos another tool put in Immich are recognised without downloading anything,
   and followed from there instead of imported again.
 - **Unattended.** A daemon with a status page, an HTTP API, Prometheus metrics, and webhooks when
-  an iCloud session expires or a pass fails.
+  an iCloud session expires or a pass fails. With a sign-in token, an expired session is signed
+  in again from the status page.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/status-page-dark.png">

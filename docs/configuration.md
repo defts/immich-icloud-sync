@@ -127,6 +127,14 @@ tried in order; the first that matches decides.
 | --- | --- | --- |
 | `listen` | `"127.0.0.1:8787"` | Where the HTTP API and the status page listen (`"[::1]:8787"` for IPv6), or `"off"`. |
 | `token_file` or `token_env` | none | A bearer token for every endpoint but `/healthz` and the status page. Required when `listen` is not a loopback address. |
+| `sign_in_token_file` or `sign_in_token_env` | none | A second bearer token: set, accounts sign in to iCloud from the status page, as `auth` does, with this token only. It also does all the token does. It has to differ from the token. |
+
+With a sign-in token, the Apple password and the two-factor code go through the API: the password is
+handed to Apple and never kept, the code is awaited for ten minutes, and three refused passwords
+hold the account back for fifteen. Whoever holds the sign-in token can sign any account in and so
+send sign-in prompts to its owner's devices: keep it to the people of the household, and give the
+clients that only read, such as a Home Assistant sensor, the token. The form shows only over HTTPS,
+from a reverse proxy, or with the page opened on the machine the daemon runs on.
 
 ## `[[notify]]`, any number
 

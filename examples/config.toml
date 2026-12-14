@@ -51,6 +51,7 @@ full_scan = "Sun 03:30"             # a weekly pass that reads every photo, in l
 [api]                               # for `daemon`
 listen = "127.0.0.1:8787"           # or "off"; beyond this machine, a token is required
 # token_file = "secrets/api_token"
+# sign_in_token_file = "secrets/sign_in_token"  # accounts sign in from the status page with it
 
 # [[notify]]                        # a webhook, any number of them
 # url = "https://ntfy.example.com/photos"
