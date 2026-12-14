@@ -260,6 +260,16 @@ def test_auth_signs_an_account_in_and_says_where_its_session_is(tmp_path: Path) 
     assert result.out == f"Signed in: the iCloud session of bob is kept in {session}.\n"
 
 
+def test_auth_stopped_by_hand_says_the_session_is_as_it_was(tmp_path: Path) -> None:
+    class Leaving(Person):
+        def code(self) -> str:
+            raise KeyboardInterrupt
+
+    result = run_command(tmp_path, ["auth", "bob"], person=Leaving())
+
+    assert (result.code, result.err) == (130, "error: stopped: the session is as it was\n")
+
+
 def test_auth_of_an_unknown_account_is_refused(tmp_path: Path) -> None:
     result = run_command(tmp_path, ["auth", "carol"])
 

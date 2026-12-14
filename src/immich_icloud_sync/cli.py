@@ -113,6 +113,8 @@ def run(argv: Sequence[str], context: Context) -> int:
     try:
         return _command(args, context)
     except KeyboardInterrupt:
+        if args.command == "auth":
+            return _fail(context, INTERRUPTED, "stopped: the session is as it was")
         return _fail(context, INTERRUPTED, "stopped: the next pass resumes where this one stopped")
     except (UsageError, ConfigError) as error:
         return _fail(context, USAGE, str(error))

@@ -1,9 +1,11 @@
 """iCloud sessions through pyicloud: signing in once, then reading with the stored session.
 
 A session lives in `<data_dir>/sessions/<account>`, readable by its owner alone. The password is
-asked when signing in and never stored. Nothing but this module touches pyicloud.
+asked when signing in and never stored. A sign-in starts afresh beside the session, and takes its
+place once Apple trusts it. Nothing but this module touches pyicloud.
 """
 
+import shutil
 from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 from typing import Any, Protocol
@@ -16,6 +18,7 @@ from pyicloud.common.cloudkit.client import (
     CloudKitRateLimited,
 )
 from pyicloud.exceptions import (
+    PyiCloudAcceptTermsException,
     PyiCloudAccountLockedException,
     PyiCloudEndpointGoneException,
     PyiCloudException,
@@ -35,6 +38,8 @@ from immich_icloud_sync.icloud.port import ICloudUnavailable, SignInNeeded
 CONTAINER = "/database/1/com.apple.photos.cloud/production"
 CHUNK = 1 << 20
 CODE_ATTEMPTS = 3
+SIGNING_IN = ".signing-in"  # beside the session: where a sign-in starts afresh (F27)
+REPLACED = ".replaced"  # beside the session: the one a sign-in replaces, while it does
 
 type Service = Callable[..., Any]  # PyiCloudService, or a stand-in in tests
 type Client = Callable[[str, Any, dict[str, Any]], Any]  # CloudKitContainerClient, or a stand-in
@@ -143,8 +148,29 @@ def open_session(
 def sign_in(
     apple_id: str, directory: Path, prompts: Prompts, *, service: Service = PyiCloudService
 ) -> None:
-    """Sign in with the password and a two-factor code, and keep the session in `directory`."""
-    _private_directory(directory)
+    """Sign in with the password and a two-factor code, and keep the session in `directory`.
+
+    The sign-in starts from an empty directory beside it, whatever an earlier attempt left there
+    (F27), and takes the session's place only once Apple trusts it: a sign-in that fails, or is
+    stopped, leaves the session as it was.
+    """
+    fresh = directory.with_name(directory.name + SIGNING_IN)
+    shutil.rmtree(fresh, ignore_errors=True)
+    _private_directory(fresh)
+    try:
+        _sign_in(apple_id, fresh, prompts, service)
+    except BaseException:  # Ctrl+C at a prompt too
+        shutil.rmtree(fresh, ignore_errors=True)
+        raise
+    replaced = directory.with_name(directory.name + REPLACED)
+    shutil.rmtree(replaced, ignore_errors=True)
+    if directory.exists():
+        directory.rename(replaced)
+    fresh.rename(directory)
+    shutil.rmtree(replaced, ignore_errors=True)
+
+
+def _sign_in(apple_id: str, directory: Path, prompts: Prompts, service: Service) -> None:
     try:
         api = service(
             apple_id, prompts.password(apple_id), cookie_directory=str(directory), with_family=False
@@ -155,10 +181,13 @@ def sign_in(
         raise SignInFailed("Apple refused the Apple ID or the password") from None
     except (PyiCloudException, requests.RequestException) as error:
         raise SignInFailed(str(_failure(error))) from None
-    if api.requires_2fa:
-        _second_factor(api, prompts)
-    elif api.requires_2sa:
-        raise SignInFailed("the account uses the older two-step verification, not supported")
+    try:
+        if api.requires_2fa:
+            _second_factor(api, prompts)
+        elif api.requires_2sa:
+            raise SignInFailed("the account uses the older two-step verification, not supported")
+    except (PyiCloudException, requests.RequestException) as error:  # Apple, after the code
+        raise SignInFailed(str(_failure(error))) from None
     if not api.is_trusted_session:
         raise SignInFailed("Apple did not trust the session")
 
@@ -170,7 +199,7 @@ def _second_factor(api: Any, prompts: Prompts) -> None:
     refused = 0
     while True:
         try:
-            if api.validate_2fa_code(prompts.code().replace(" ", "")):
+            if api.validate_2fa_code(_code(prompts)):
                 break
             spent = False
         except PyiCloudTrustedDeviceChallengeRequiredException:
@@ -186,6 +215,14 @@ def _second_factor(api: Any, prompts: Prompts) -> None:
             prompts.tell("Apple refused the code; try again.")
     if not api.is_trusted_session:
         api.trust_session()
+
+
+def _code(prompts: Prompts) -> str:
+    """The code the person gives; an empty one is asked again, and counts as no attempt."""
+    while True:
+        code = prompts.code().replace(" ", "").strip()
+        if code:
+            return code
 
 
 def _ask_for_code(api: Any, prompts: Prompts) -> None:
@@ -208,6 +245,8 @@ def _failure(error: Exception) -> CloudKitError:
         return SessionExpired("iCloud refused the session")
     if isinstance(error, CloudKitRateLimited):
         return CloudKitError("iCloud asks to slow down")
+    if isinstance(error, PyiCloudAcceptTermsException):  # F28
+        return CloudKitError("Apple asks to accept new iCloud terms")
     if isinstance(error, PyiCloudEndpointGoneException):
         return CloudKitError("the download URL has expired")
     if isinstance(error, requests.RequestException):

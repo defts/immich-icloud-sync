@@ -16,6 +16,11 @@ a few weeks: the account is then skipped, `status` and the API say so, the `sess
 webhook goes out once a day until it is signed in again, and the other accounts go on. Run `auth`
 again; the next pass resumes where the account stopped.
 
+Each `auth` starts afresh, whatever an earlier attempt left, and replaces the account's session
+only once it succeeds: one that fails, or is stopped, leaves the session as it was. An empty code
+is asked again and counts as no attempt. When Apple wants the account to accept new iCloud terms,
+`auth` says so: accept them on one of the account's devices or at icloud.com, then run it again.
+
 ## Docker
 
 [examples/compose.yaml](../examples/compose.yaml) runs the daemon next to Immich. The image
