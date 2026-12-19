@@ -15,11 +15,14 @@ from immich_icloud_sync.state.store import StateStore
 
 
 def compare(
-    photos: Sequence[PlannedImport | Skipped], immich: Mapping[str, ImmichClient]
+    photos: Sequence[PlannedImport | Skipped],
+    immich: Mapping[str, ImmichClient],
+    state: StateStore,
 ) -> Reconciliation:
     """Compare the photos a full read gave, with what a pass would do with each, with the assets
-    of every account."""
-    return reconcile(photos, {account: list(c.assets()) for account, c in immich.items()})
+    of every account and with what passes imported."""
+    assets = {account: list(c.assets()) for account, c in immich.items()}
+    return reconcile(photos, assets, state.all_imports())
 
 
 def adopt(

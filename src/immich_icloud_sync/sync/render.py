@@ -8,7 +8,7 @@ from immich_icloud_sync import PROGRAM
 from immich_icloud_sync.icloud.model import Library, Photo, Role
 from immich_icloud_sync.rules.flags import FlagChange
 from immich_icloud_sync.rules.imports import Action, PlannedImport
-from immich_icloud_sync.rules.reconcile import Found, Missing, Reconciliation
+from immich_icloud_sync.rules.reconcile import Found, Gone, Missing, Reconciliation
 from immich_icloud_sync.sync.report import AccountPass, LibraryPass
 
 UNITS = ("B", "kB", "MB", "GB", "TB")
@@ -83,28 +83,39 @@ def _results(library: LibraryPass) -> list[str]:
 
 def render_reconciliation(result: Reconciliation) -> str:
     """What `reconcile` found, library by library, then the assets without a photo."""
-    libraries: dict[Library, tuple[list[Found], list[Missing]]] = {}
+    libraries: dict[Library, tuple[list[Found], list[Missing], list[Gone]]] = {}
     for held in result.found:
-        libraries.setdefault(held.photo.key.library, ([], []))[0].append(held)
+        libraries.setdefault(held.photo.key.library, ([], [], []))[0].append(held)
     for lacking in result.missing:
-        libraries.setdefault(lacking.photo.key.library, ([], []))[1].append(lacking)
+        libraries.setdefault(lacking.photo.key.library, ([], [], []))[1].append(lacking)
+    for left in result.gone:
+        libraries.setdefault(left.photo.key.library, ([], [], []))[2].append(left)
     blocks = []
     for library in sorted(libraries, key=lambda lib: (lib.kind != "personal", lib.name)):
-        found, all_missing = libraries[library]
+        found, all_missing, gone = libraries[library]
         missing = [item for item in all_missing if item.left_out is None]
         left_out = Counter(item.left_out for item in all_missing if item.left_out is not None)
         found.sort(key=lambda item: item.photo.taken_at, reverse=True)
         partial = [item for item in found if item.lacking]
         trashed = [item for item in found if item.trashed]
         elsewhere = [item for item in found if item.expected is not None]
+        deleted = [item for item in gone if not item.locked]
+        locked = len(gone) - len(deleted)
         name = (
             f"{library.name}, personal library" if library.kind == "personal" else "shared library"
         )
-        parts = [f"{len(found) + len(all_missing)} in iCloud", f"{len(found)} in Immich"]
+        parts = [
+            f"{len(found) + len(all_missing) + len(gone)} in iCloud",
+            f"{len(found)} in Immich",
+        ]
         if partial:
             parts.append(f"{len(partial)} without every file")
         if trashed:
             parts.append(f"{len(trashed)} in its trash")
+        if deleted:
+            parts.append(f"{len(deleted)} deleted in Immich")
+        if locked:
+            parts.append(f"{locked} in the locked folder")
         if elsewhere:
             parts.append(f"{len(elsewhere)} held by another account than a pass would choose")
         parts.append(f"{len(missing)} missing")
@@ -119,6 +130,10 @@ def render_reconciliation(result: Reconciliation) -> str:
         rows += [
             ("trashed", *_told(item.photo), "in Immich's trash", ["stays there once adopted"])
             for item in trashed
+        ]
+        rows += [
+            ("deleted", *_told(item.photo), "from Immich", ["a pass leaves it out"])
+            for item in deleted
         ]
         rows += [
             (

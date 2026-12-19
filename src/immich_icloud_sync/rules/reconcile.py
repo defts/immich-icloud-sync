@@ -3,7 +3,8 @@
 iCloud's fingerprint is not the checksum Immich keeps (F12): a file is matched by its size, then
 by its name, which another tool may have changed a little (`IMG_1234-adjusted.JPG`,
 `IMG_1234_HEVC.MOV`, accents and symbols dropped), then by its date. A photo is held when its
-original is, in the trash too: one deleted in Immich stays deleted.
+original is, in the trash too: one deleted in Immich stays deleted. One a pass imported, whose
+original Immich no longer lists, is gone: a pass never uploads an original again.
 """
 
 import unicodedata
@@ -12,9 +13,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePath
 
-from immich_icloud_sync.icloud.model import Photo, Resource, Role
+from immich_icloud_sync.icloud.model import Photo, PhotoKey, Resource, Role
 from immich_icloud_sync.immich.models import Asset
 from immich_icloud_sync.rules.imports import PlannedImport, Skipped
+from immich_icloud_sync.state.records import ImportState
 
 
 @dataclass(frozen=True)
@@ -41,29 +43,43 @@ class Missing:
 
 
 @dataclass(frozen=True)
+class Gone:
+    photo: Photo
+    locked: bool  # sent to the locked folder, which no API key lists (R5); deleted in Immich if not
+
+
+@dataclass(frozen=True)
 class Reconciliation:
     found: tuple[Found, ...]
     missing: tuple[Missing, ...]  # the newest first
     extra: Mapping[str, int]  # by account, the assets no photo of iCloud has
+    gone: tuple[Gone, ...]  # imported, then gone from what Immich lists; the newest first
 
 
 def reconcile(
-    photos: Iterable[PlannedImport | Skipped], assets: Mapping[str, Sequence[Asset]]
+    photos: Iterable[PlannedImport | Skipped],
+    assets: Mapping[str, Sequence[Asset]],
+    imported: Mapping[PhotoKey, ImportState],
 ) -> Reconciliation:
     """Compare iCloud's photos with the assets of each account, `{account: its assets}`.
 
     `photos` tells what a pass would do with each photo were it new: import it for an account,
-    or leave it out. A photo held in another account is found there all the same: importing it
-    again would make a copy.
+    or leave it out; `imported`, the photos whose import has started, what passes did. A photo
+    held in another account is found there all the same: importing it again would make a copy.
     """
     index = _Index(assets)
     found: list[Found] = []
     missing: list[Missing] = []
+    gone: list[Gone] = []
     for planned in photos:
         photo = planned.photo
         owner = planned.owner if isinstance(planned, PlannedImport) else None
         original = index.match(photo, photo.resource(Role.ORIGINAL), prefer=owner)
         if original is None:
+            state = imported.get(photo.key)
+            if state is not None and _gone(state, index):
+                gone.append(Gone(photo, locked=state.locking))
+                continue
             left_out = planned.reason if isinstance(planned, Skipped) else None
             missing.append(Missing(photo, owner, left_out))
             continue
@@ -79,7 +95,8 @@ def reconcile(
         trashed = original.asset.trashed
         found.append(Found(photo, original.account, files, expected, lacking, trashed))
     missing.sort(key=lambda item: item.photo.taken_at, reverse=True)
-    return Reconciliation(tuple(found), tuple(missing), index.unmatched())
+    gone.sort(key=lambda item: item.photo.taken_at, reverse=True)
+    return Reconciliation(tuple(found), tuple(missing), index.unmatched(), tuple(gone))
 
 
 class _Index:
@@ -88,6 +105,7 @@ class _Index:
         self._by_name: dict[str, list[Held]] = defaultdict(list)  # assets Immich has not sized
         self._accounts = list(assets)
         self._matched: set[str] = set()
+        self._ids = {asset.id for held in assets.values() for asset in held}
         for account, held in assets.items():
             for asset in held:
                 if asset.size is not None:
@@ -110,6 +128,14 @@ class _Index:
         self._matched.add(best.asset.id)
         return best
 
+    def lists(self, account: str) -> bool:
+        """Whether the assets of `account` were listed."""
+        return account in self._accounts
+
+    def holds(self, asset_id: str) -> bool:
+        """Whether an account lists the asset."""
+        return asset_id in self._ids
+
     def unmatched(self) -> dict[str, int]:
         held = {h.asset.id: h.account for found in self._by_size.values() for h in found}
         held |= {h.asset.id: h.account for found in self._by_name.values() for h in found}
@@ -118,6 +144,22 @@ class _Index:
             if asset not in self._matched:
                 extra[account] += 1
         return {account: count for account, count in extra.items() if count}
+
+
+def _gone(state: ImportState, index: _Index) -> bool:
+    """Whether the original a pass imported is gone from what Immich lists.
+
+    Only when no account lists the asset it became, its owner's assets being listed. One adopted
+    on another photo's asset, one whose account is no longer configured, and one the tool trashed
+    that Photos brought back stay missing.
+    """
+    original = state.files.get(Role.ORIGINAL)
+    return (
+        original is not None
+        and state.trashed_at is None
+        and index.lists(state.owner)
+        and not index.holds(original)
+    )
 
 
 def _files(photo: Photo) -> tuple[Role, ...]:

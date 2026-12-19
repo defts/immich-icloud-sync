@@ -11,7 +11,7 @@ import pytest
 
 from immich_icloud_sync.cli import Terminal, icloud_session, main
 from immich_icloud_sync.icloud.cloudkit import CloudKit
-from immich_icloud_sync.icloud.model import Library, Photo, Role
+from immich_icloud_sync.icloud.model import Changes, Library, Photo, Role
 from immich_icloud_sync.icloud.port import SignInNeeded
 from immich_icloud_sync.state.store import StateStore
 from immich_icloud_sync.sync.lock import one_at_a_time
@@ -554,6 +554,38 @@ def test_after_adopting_a_run_adds_only_what_immich_lacks(tmp_path: Path) -> Non
     assert [upload["file"] for upload in immich.uploads] == ["IMG_E0001.HEIC", "IMG_0002.HEIC"]
     assert immich.stacks == [["asset-IMG_E0001.HEIC", "held-IMG_0001.HEIC"]]
     assert {"ids": ["held-IMG_0001.HEIC"], "isFavorite": True} in immich.updates
+
+
+def test_reconcile_lists_the_photos_deleted_in_immich_after_their_import(tmp_path: Path) -> None:
+    immich, icloud = reconciled()
+    run_command(tmp_path, ["run"], icloud=icloud, transport=immich.transport)  # imports photo 2
+
+    result = run_command(tmp_path, ["reconcile"], icloud=icloud, transport=immich.transport)
+
+    lines = result.out.splitlines()  # the search does not list photo 2: deleted in Immich since
+    assert lines[5:8] == [
+        "alice, personal library: 2 in iCloud, 1 in Immich, 1 without every file, "
+        "1 deleted in Immich, 0 missing",
+        "  partial   2026-11-28 18:02  IMG_0001.HEIC  edited       added by a pass once adopted",
+        "  deleted   2026-11-20 08:00  IMG_0002.HEIC  from Immich  a pass leaves it out",
+    ]
+
+
+def test_reconcile_tells_the_records_it_cannot_read(tmp_path: Path) -> None:
+    class Unreadable(FakeICloud):
+        def changes(self, library: Library, cursor: str | None) -> Changes:
+            found = super().changes(library, cursor)
+            return Changes(found.photos, found.cursor, ("R9: no resOriginal in its master",))
+
+    immich, icloud = reconciled()
+    icloud["bob"] = Unreadable({BOB: [photo(3, library=BOB)]})
+
+    result = run_command(tmp_path, ["reconcile"], icloud=icloud, transport=immich.transport)
+
+    assert result.out.splitlines()[3:5] == [
+        "bob, personal library read: 1 in iCloud",
+        "  unreadable: R9: no resOriginal in its master",
+    ]
 
 
 def test_adopted_shared_photos_count_as_published(tmp_path: Path) -> None:
