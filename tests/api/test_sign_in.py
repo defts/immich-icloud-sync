@@ -17,7 +17,7 @@ from immich_icloud_sync.api.sign_in import (
     later,
 )
 from immich_icloud_sync.daemon.guard import SessionGuard
-from immich_icloud_sync.icloud.port import SignInNeeded
+from immich_icloud_sync.icloud.port import ICloudUnavailable, SignInNeeded
 from immich_icloud_sync.icloud.session import SignInFailed, session_directory, signed_in_at
 from tests.fakes.config import account
 from tests.fakes.icloud import FakeICloud
@@ -304,6 +304,25 @@ def test_a_sign_in_waits_while_a_pass_reads_the_account(tmp_path: Path) -> None:
     assert busy == (409, BUSY)
     assert apple.begun == []
     assert sign_in.password("alice", "secret")["signed_in"]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [SignInNeeded("no iCloud session yet"), ICloudUnavailable("iCloud cannot be reached")],
+)
+def test_an_account_a_pass_cannot_connect_is_free_to_sign_in(
+    tmp_path: Path, failure: Exception
+) -> None:
+    guard = SessionGuard()
+    sign_in = web(tmp_path, Apple(), guard=guard)
+
+    def connect(_: object) -> FakeICloud:
+        raise failure
+
+    with pytest.raises(type(failure)):
+        guard.connecting(connect)(account("alice"))
+
+    assert sign_in.password("alice", "secret")["signed_in"]  # while the pass goes on
 
 
 def test_a_pass_skips_an_account_that_waits_for_its_code(tmp_path: Path) -> None:

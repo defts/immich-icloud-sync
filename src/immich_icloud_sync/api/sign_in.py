@@ -4,10 +4,9 @@ The steps of `auth`, split in requests: the password, then the two-factor code. 
 sign-in waits in memory, ten minutes at most, in a session directory of its own; the password is
 handed to Apple and never kept. Asking Apple for a code can wait until the person allows the
 sign-in on a device, so it runs on its own thread, and each request answers at once. A sign-in
-ends, with its connection to Apple's trusted-device bridge, once signed in, refused, given up,
-replaced by a new password, out of time, or when the daemon stops. Refused passwords hold an
-account back for a while, so the API cannot be used to guess one. A pass and a sign-in never share
-an account (`SessionGuard`).
+ends once signed in, refused, given up, replaced by a new password, out of time, or when the
+daemon stops. Refused passwords hold an account back for a while, so the API cannot be used to
+guess one. A pass and a sign-in never share an account (`SessionGuard`).
 """
 
 import math

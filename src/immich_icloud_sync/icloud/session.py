@@ -8,7 +8,6 @@ pyicloud.
 
 import shutil
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -299,14 +298,11 @@ class PendingSignIn:
         return accepted, False
 
     def close(self) -> None:
-        """Give the sign-in up: its connection to Apple's trusted-device bridge closes, and what
-        it wrote goes. A prompt already on the devices stays until it is dismissed or expires."""
+        """Give the sign-in up: what it wrote goes. A prompt already on the devices stays until
+        it is dismissed or expires."""
         if self.closed:
             return
         self.closed = True
-        with suppress(PyiCloudException, requests.RequestException):
-            # pyicloud has no public way to end the trusted-device challenge it holds open
-            self._api._clear_trusted_device_bridge_state()
         shutil.rmtree(self._fresh, ignore_errors=True)
 
 

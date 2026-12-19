@@ -24,14 +24,19 @@ class SessionGuard:
         self, connect: Callable[[Account], ICloudPhotos]
     ) -> Callable[[Account], ICloudPhotos]:
         """`connect` for a pass: an account signing in is not connected, and counts as one to
-        sign in; the others are held until `passed`."""
+        sign in; the others are held until `passed`, unless they fail to connect."""
 
         def guarded(account: Account) -> ICloudPhotos:
             with self._lock:
                 if account.name in self._signing_in:
                     raise SignInNeeded("signing in from the status page")
                 self._reading.add(account.name)
-            return connect(account)
+            try:
+                return connect(account)
+            except BaseException:
+                with self._lock:  # an account the pass cannot read is free to sign in
+                    self._reading.discard(account.name)
+                raise
 
         return guarded
 

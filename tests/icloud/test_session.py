@@ -186,7 +186,7 @@ class Service:
         if self.failure:
             raise self.failure
         self.apple_id, self.password, self.options = apple_id, password, options
-        self.authenticated = self.trusted_now = self.existing_code = self.closed = False
+        self.authenticated = self.trusted_now = self.existing_code = False
         self.tried: list[str] = []
         self.requests = 0
         self.instances.append(self)
@@ -224,9 +224,6 @@ class Service:
         if code not in self.codes and self.single_use:
             raise PyiCloudTrustedDeviceChallengeRequiredException("request a new verification code")
         return code in self.codes
-
-    def _clear_trusted_device_bridge_state(self) -> None:
-        self.closed = True
 
     def trust_session(self) -> None:
         if self.trust_failure:
@@ -521,7 +518,7 @@ def test_a_sign_in_begun_with_the_password_waits_for_its_code(
     assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
     assert signed_in_at(directory) is not None
     pending.close()  # nothing left to give up
-    assert not service.instances[0].closed
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
 
 
 def test_a_password_alone_keeps_a_session_already_trusted(
@@ -532,9 +529,7 @@ def test_a_password_alone_keeps_a_session_already_trusted(
     assert signed_in_at(tmp_path / "alice") is not None
 
 
-def test_a_sign_in_given_up_closes_the_bridge_and_leaves_the_session(
-    tmp_path: Path, service: type[Service]
-) -> None:
+def test_a_sign_in_given_up_leaves_the_session(tmp_path: Path, service: type[Service]) -> None:
     service.requires_2fa, service.trusted = True, False
     directory = tmp_path / "alice"
     directory.mkdir()
@@ -545,7 +540,6 @@ def test_a_sign_in_given_up_closes_the_bridge_and_leaves_the_session(
     pending.close()
     pending.close()
 
-    assert service.instances[0].closed
     assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
     assert (directory / "cookies").read_text() == "the session in use"
 
