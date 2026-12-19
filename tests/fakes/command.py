@@ -8,12 +8,14 @@ from pathlib import Path
 
 import httpx
 
+from immich_icloud_sync.api.sign_in import Begin
 from immich_icloud_sync.cli import Context, run
 from immich_icloud_sync.config.model import Account
 from immich_icloud_sync.daemon.runner import Trigger
 from immich_icloud_sync.daemon.service import Signals
 from immich_icloud_sync.icloud.port import ICloudPhotos, SignInNeeded
 from immich_icloud_sync.icloud.session import Prompts, SignInFailed
+from tests.fakes.sign_in import Apple
 
 SECRETS = {"KEY_ALICE": "secret-alice", "HOME": "/home/user"}
 BOB_KEY = "secret-bob"
@@ -80,6 +82,7 @@ def run_command(
     environ: Mapping[str, str] = SECRETS,
     person: Person | None = None,
     signals: Signals | None = None,
+    begin: Begin | None = None,
 ) -> Result:
     """Run `immich-icloud-sync <args> --config <directory>/config.toml`.
 
@@ -107,6 +110,7 @@ def run_command(
         now=lambda: NOW,
         signals=signals or _no_signals,
         transport=transport,
+        begin_sign_in=begin or Apple(),
     )
     code = run([*args, "--config", str(directory / "config.toml")], context)
     return Result(code, out.getvalue(), err.getvalue())

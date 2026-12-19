@@ -22,9 +22,12 @@ from immich_icloud_sync.icloud.port import ICloudUnavailable
 from immich_icloud_sync.icloud.session import (
     PyiCloudTransport,
     SignInFailed,
+    SigningIn,
+    begin_sign_in,
     open_session,
     session_directory,
     sign_in,
+    signed_in_at,
 )
 
 APPLE_ID = "alice@example.com"
@@ -479,7 +482,7 @@ def test_a_sign_in_starts_afresh_and_takes_the_place_of_the_session(
 
     assert service.instances[0].found == []  # nothing an earlier attempt left (F27)
     assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
-    assert [path.name for path in directory.iterdir()] == ["cookies"]
+    assert sorted(path.name for path in directory.iterdir()) == ["cookies", "signed-in"]
     assert stat.S_IMODE(directory.stat().st_mode) == 0o700
 
 
@@ -497,3 +500,104 @@ def test_a_sign_in_that_fails_or_is_stopped_leaves_the_session_as_it_was(
 
     assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
     assert (directory / "cookies").read_text() == "the session in use"
+
+
+def test_a_sign_in_begun_with_the_password_waits_for_its_code(
+    tmp_path: Path, service: type[Service]
+) -> None:
+    service.requires_2fa, service.trusted, service.single_use = True, False, True
+    directory = tmp_path / "alice"
+
+    pending = begin_sign_in(APPLE_ID, directory, "secret", service=service)
+
+    assert pending is not None
+    assert not directory.exists()  # the session comes once Apple trusts it
+    assert pending.ask() == "Apple sent a code on your Apple devices."
+    assert pending.enter("000000") == "spent"
+    assert pending.enter("123456") == "signed in"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
+    assert signed_in_at(directory) is not None
+    pending.close()  # nothing left to give up
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
+
+
+def test_a_password_alone_keeps_a_session_already_trusted(
+    tmp_path: Path, service: type[Service]
+) -> None:
+    assert begin_sign_in(APPLE_ID, tmp_path / "alice", "secret", service=service) is None
+    assert service.instances[0].password == "secret"
+    assert signed_in_at(tmp_path / "alice") is not None
+
+
+def test_a_sign_in_given_up_leaves_the_session(tmp_path: Path, service: type[Service]) -> None:
+    service.requires_2fa, service.trusted = True, False
+    directory = tmp_path / "alice"
+    directory.mkdir()
+    (directory / "cookies").write_text("the session in use")
+    pending = begin_sign_in(APPLE_ID, directory, "secret", service=service)
+    assert pending is not None
+
+    pending.close()
+    pending.close()
+
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["alice"]
+    assert (directory / "cookies").read_text() == "the session in use"
+
+
+def test_a_code_apple_cannot_send_ends_the_sign_in(tmp_path: Path, service: type[Service]) -> None:
+    class Unreachable(service):  # type: ignore[valid-type,misc]
+        def request_2fa_code(self) -> bool:
+            raise requests.ConnectionError(URL)
+
+    Unreachable.requires_2fa, Unreachable.trusted = True, False
+    pending = begin_sign_in(APPLE_ID, tmp_path / "alice", "secret", service=Unreachable)
+
+    assert pending is not None
+    with pytest.raises(SignInFailed, match=r"Apple sent no code \(ConnectionError\): wait a few"):
+        pending.ask()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_session_without_its_moment_has_none(tmp_path: Path) -> None:
+    (tmp_path / "signed-in").write_text("not a moment")
+
+    assert signed_in_at(tmp_path) is None
+    assert signed_in_at(tmp_path / "missing") is None
+
+
+def test_checking_the_password_asks_for_no_code_until_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[bool] = []
+
+    def request(self: SigningIn) -> bool:  # noqa: ARG001
+        asked.append(True)
+        return True
+
+    def authenticate(self: SigningIn, **options: Any) -> None:  # noqa: ARG001 — as pyicloud
+        self.request_2fa_code()  # pyicloud asks for a code once the password is accepted
+
+    monkeypatch.setattr("pyicloud.PyiCloudService.request_2fa_code", request)
+    monkeypatch.setattr("pyicloud.PyiCloudService.authenticate", authenticate)
+
+    api = SigningIn(APPLE_ID, "secret", cookie_directory=str(tmp_path), with_family=False)
+    during = list(asked)
+    api.request_2fa_code()
+
+    assert (during, asked) == ([], [True])
+
+
+def test_a_code_that_leaves_the_session_untrusted_fails(
+    tmp_path: Path, service: type[Service]
+) -> None:
+    class Distrustful(service):  # type: ignore[valid-type,misc]
+        def trust_session(self) -> None:
+            pass
+
+    Distrustful.requires_2fa, Distrustful.trusted = True, False
+    pending = begin_sign_in(APPLE_ID, tmp_path / "alice", "secret", service=Distrustful)
+
+    assert pending is not None
+    with pytest.raises(SignInFailed, match="Apple did not trust the session"):
+        pending.enter("123456")
+    assert list(tmp_path.iterdir()) == []

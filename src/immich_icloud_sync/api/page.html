@@ -55,6 +55,11 @@ code { display: block; margin: 0.35rem 0; padding: 0.4rem 0.6rem; background: va
 form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 input { font: inherit; flex: 1 1 14rem; padding: 0.45rem 0.6rem; border-radius: 0.3rem;
   border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+input:disabled, input:read-only { opacity: 0.7; }
+form.column { flex-direction: column; align-items: stretch; max-width: 26rem; }
+form.column input { flex: none; }
+label { display: flex; flex-direction: column; gap: 0.25rem; color: var(--muted);
+  font-size: 0.9rem; }
 </style>
 </head>
 <body>
@@ -81,6 +86,19 @@ input { font: inherit; flex: 1 1 14rem; padding: 0.45rem 0.6rem; border-radius: 
   </div>
   <h2>Accounts</h2>
   <ul id="accounts"></ul>
+  <div id="signin" hidden>
+    <form id="signin-form" class="column">
+      <label>Apple ID password<input id="password" type="password"
+        autocomplete="current-password" required></label>
+      <label id="code-row" hidden>Two-factor code<input id="code" inputmode="numeric"
+        autocomplete="one-time-code" disabled required></label>
+      <p id="signin-said" class="said"></p>
+      <div class="actions">
+        <button id="signin-go" type="submit">Sign in</button>
+        <button id="signin-cancel" type="button" class="quiet">Cancel</button>
+      </div>
+    </form>
+  </div>
   <h2>Recent passes</h2>
   <ol id="runs"></ol>
 </div>
@@ -103,6 +121,11 @@ const $ = (id) => document.getElementById(id);
 let token = localStorage.getItem(KEY);
 let timer;
 let silence;
+let signing = null; // the sign-in in progress: { account, step: "password" or "code" }
+let canSignIn = false; // whether the token this browser keeps can sign accounts in
+let watching; // the timer that follows Apple asking for a code
+let wanted = fromLink(); // the account a link asks to sign in: `#sign-in=<account>`
+let shown = null; // the status and passes last shown, to draw them again as a sign-in goes
 
 class Unauthorized extends Error {}
 
@@ -143,16 +166,21 @@ function took(run) {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-async function api(path, body) {
+async function api(path, body, method) {
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
-  const init = body === undefined ? { headers } : {
+  const init = body === undefined ? { headers, method: method || "GET" } : {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   };
   const answer = await fetch(path, { ...init, cache: "no-store" });
   if (answer.status === 401) throw new Unauthorized();
-  if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+  if (!answer.ok) {
+    const said = await answer.json().catch(() => ({}));
+    const failure = new Error(said.error || `HTTP ${answer.status}`);
+    failure.status = answer.status;
+    throw failure;
+  }
   return answer.json();
 }
 
@@ -187,22 +215,24 @@ function ask() {
 }
 
 function show(status, runs) {
+  shown = [status, runs];
   const current = status.running && runs.length && !runs[0].finished_at ? runs[0] : null;
   banner(...state(status, current));
   schedule(status, current);
   $("deletions").hidden = !status.deletions.brake && !status.deletions.held;
   $("held").textContent = `${status.deletions.held} deletions held by the brake. They go at the `
     + "next pass once accepted, where the tool runs:";
-  const accounts = status.accounts.map(account);
-  $("accounts").replaceChildren(...(accounts.length ? accounts
-    : [el("li", "muted", "Shown after the first pass.")]));
+  canSignIn = Boolean(status.can_sign_in);
+  const rows = status.accounts.map((found) => account(found, status));
+  place($("accounts"), rows.length ? rows : [el("li", "muted", "Shown after the first pass.")]);
+  if (wanted !== null) linked(status);
   $("runs").replaceChildren(...(runs.length ? runs.map((run) => pass(run, current))
     : [el("li", "muted", "No pass yet.")]));
 }
 
 function state(status, current) {
   const last = status.last_run;
-  const unread = status.accounts.filter((account) => !account.readable);
+  const unread = status.accounts.filter((account) => !account.readable && !account.signed_in);
   if (last && last.outcome === "error") return ["bad", `The last pass stopped: ${last.error}`];
   if (unread.length) {
     return ["warn", `Not read: ${unread.map((account) => account.account).join(", ")}.`];
@@ -229,21 +259,183 @@ function schedule(status, current) {
   ]));
 }
 
-function account(found) {
+// Puts `items` in `list`, leaving in place those already there: a form with a password taken out
+// of the page, even for a moment, reads to password managers as sent, and they offer to save it.
+function place(list, items) {
+  for (const old of [...list.children]) if (!items.includes(old)) old.remove();
+  items.forEach((item, at) => {
+    if (list.children[at] !== item) list.insertBefore(item, list.children[at] || null);
+  });
+}
+
+function account(found, status) {
+  const signingHere = signing && signing.account === found.account;
+  const kept = signingHere && $("signin").closest("#accounts > li");
+  if (kept && kept.dataset.account === found.account) return kept; // the form stays where it is
   const row = el("li", "", el("div", "head", el("strong", "", found.account)));
+  row.dataset.account = found.account;
   const head = row.firstChild;
+  if (signingHere) {
+    head.append(badge("busy", "signing in"));
+    row.append($("signin")); // the form goes under its account, before a password is typed
+    return row;
+  }
   if (found.readable) {
     head.append(el("span", "muted", `read ${when(found.last_read)}`), badge("ok", "read"));
+    return row;
+  }
+  if (found.signed_in) {
+    head.append(badge("busy", "signed in"));
+    const next = status.next_pass ? ` (${when(status.next_pass)})` : "";
+    row.append(el("p", "", `Signed in at ${when(found.signed_in)}: read at the next pass${next}.`));
     return row;
   }
   head.append(badge(found.sign_in ? "warn" : "bad", found.sign_in ? "sign in again" : "not read"));
   const since = found.last_read ? `since ${when(found.last_read)}` : "yet";
   row.append(el("p", "", `${sentence(found.problem)}: not read ${since}.`));
-  if (found.sign_in) {
-    row.append(el("p", "muted", "Sign it in again where the tool runs:"),
-      el("code", "", `immich-icloud-sync auth ${found.account}`));
+  if (found.sign_in && canSignIn && window.isSecureContext) {
+    const button = el("button", "quiet", "Sign in");
+    button.type = "button";
+    button.addEventListener("click", () => begin(found.account));
+    row.append(el("div", "actions", button));
+  } else if (found.sign_in) {
+    row.append(el("p", "muted", canSignIn
+      ? "Signing in here needs HTTPS, or this page opened on the machine the tool runs on. "
+        + "Sign it in again where the tool runs:"
+      : "Sign it in again where the tool runs:"),
+    el("code", "", `immich-icloud-sync auth ${found.account}`));
   }
   return row;
+}
+
+// `#sign-in=<account>` in the address opens the sign-in of that account, once the list shows it.
+function fromLink() {
+  const found = /^#sign-in=([a-z0-9_-]+)$/.exec(window.location.hash);
+  return found ? found[1] : null;
+}
+
+function linked(status) {
+  const name = wanted;
+  wanted = null;
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  const found = status.accounts.find((each) => each.account === name);
+  if (!found) return say(`No account ${name} on this page.`);
+  if (!found.sign_in) return say(`${name} needs no sign-in now.`);
+  if (!canSignIn) return say("Signing in here needs the sign-in token: enter it as the token.");
+  if (!window.isSecureContext) {
+    return say("Signing in here needs HTTPS, or this page opened on the machine the tool runs on.");
+  }
+  if (!signing || signing.account !== name) begin(name);
+}
+
+function begin(name) {
+  if (signing && signing.account !== name) cancel();
+  signing = { account: name, step: "password" };
+  $("password").value = "";
+  $("signin-go").disabled = false;
+  if (shown) show(...shown); // the account's row now holds the form
+  step("password", `The Apple ID password of ${name} goes to Apple and is not kept.`);
+  $("signin").scrollIntoView({ block: "nearest" });
+}
+
+// Shows the step: "password" asks for the password, "code" keeps it and asks for the two-factor
+// code. `bad` says the text tells an error.
+function step(which, text, bad = false) {
+  signing.step = which;
+  const code = which === "code";
+  $("password").disabled = code;
+  $("code").disabled = !code;
+  $("code-row").hidden = !code;
+  $("code").value = "";
+  $("signin-said").textContent = text;
+  $("signin-said").className = bad ? "tone bad" : "said";
+  $("signin").hidden = false;
+  (code ? $("code") : $("password")).focus();
+}
+
+// A sign-in that ended asks for the password again, unless the message already says so.
+function restart(text) {
+  const said = `${sentence(text)}.`;
+  return /sign in again\.$/.test(said) ? said : `${said} Enter the password to start again.`;
+}
+
+// While Apple is asked for a code (it waits for the person's device, or falls back to a text
+// message), the page asks the daemon where it stands, and says so.
+function watch() {
+  clearTimeout(watching);
+  if (!signing || signing.step !== "code") return;
+  const name = signing.account;
+  api(`api/v1/accounts/${encodeURIComponent(name)}/sign-in`).then((found) => {
+    if (!signing || signing.account !== name || signing.step !== "code") return;
+    if (found.error) {
+      $("password").value = "";
+      return step("password", restart(found.error), true);
+    }
+    if (found.message && found.message !== signing.told) { // a refusal stays said till then
+      signing.told = found.message;
+      $("signin-said").textContent = found.message;
+      $("signin-said").className = "said";
+    }
+    if (found.asking) watching = setTimeout(watch, 2000);
+  }).catch((error) => {
+    if (!signing || signing.account !== name || signing.step !== "code") return;
+    if (error instanceof Unauthorized) return ask();
+    if (error.status) { // the daemon answered: this sign-in is over (409: it waited too long)
+      $("password").value = "";
+      return step("password", restart(error.message), true);
+    }
+    watching = setTimeout(watch, 5000); // the daemon could not be reached: ask again
+  });
+}
+
+function close() {
+  clearTimeout(watching);
+  signing = null;
+  $("password").value = $("code").value = "";
+  $("signin").hidden = true;
+  $("content").append($("signin")); // out of the list, which is drawn again without it
+  if (shown) show(...shown);
+}
+
+// Gives up the sign-in that waits, if one does.
+function cancel() {
+  if (!signing) return;
+  const path = `api/v1/accounts/${encodeURIComponent(signing.account)}/sign-in`;
+  if (signing.step === "code") api(path, undefined, "DELETE").catch(() => {});
+  close();
+}
+
+async function send() {
+  const path = `api/v1/accounts/${encodeURIComponent(signing.account)}/sign-in`;
+  const name = signing.account;
+  $("signin-go").disabled = true;
+  try {
+    const answer = signing.step === "code"
+      ? await api(`${path}/code`, { code: $("code").value })
+      : await api(path, { password: $("password").value });
+    if (answer.signed_in) {
+      close();
+      say(`${name} is signed in: it is read at the next pass.`);
+      return setTimeout(refresh, 1000);
+    }
+    step("code", answer.message);
+    signing.told = null;
+    watch();
+  } catch (error) {
+    if (error instanceof Unauthorized) return ask();
+    // 422: Apple refused the code (a new one comes if the refusal spent the challenge, as the
+    // watch says); 425: the code has not come yet
+    if (signing.step === "code" && [422, 425].includes(error.status)) {
+      step("code", `${sentence(error.message)}.`, true);
+      return watch();
+    }
+    // the password step asks again by itself; a code step that ended goes back to it
+    const text = signing.step === "code" ? restart(error.message) : `${sentence(error.message)}.`;
+    $("password").value = "";
+    step("password", text, true);
+  } finally {
+    if (signing) $("signin-go").disabled = false;
+  }
 }
 
 function pass(run, current) {
@@ -306,6 +498,11 @@ function say(text) {
   silence = setTimeout(() => { $("said").textContent = ""; }, 15000);
 }
 
+$("signin-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  send();
+});
+$("signin-cancel").addEventListener("click", () => { cancel(); refresh(); });
 $("sync").addEventListener("click", () => askFor(false));
 $("full").addEventListener("click", () => askFor(true));
 $("login").addEventListener("submit", (event) => {
@@ -316,6 +513,10 @@ $("login").addEventListener("submit", (event) => {
   refresh();
 });
 document.addEventListener("visibilitychange", refresh);
+window.addEventListener("hashchange", () => {
+  wanted = fromLink();
+  if (wanted !== null) refresh();
+});
 refresh();
 </script>
 </body>

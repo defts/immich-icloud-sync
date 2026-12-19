@@ -178,16 +178,19 @@ class Schedule(Settings):
 
 
 class Api(Settings):
-    """The HTTP API of `daemon`: status, metrics, and a way to ask for a pass."""
+    """The HTTP API of `daemon`: status, metrics, a way to ask for a pass, and, with a sign-in
+    token, signing accounts in to iCloud from the status page (D21)."""
 
     listen: tuple[str, int] | None = ("127.0.0.1", 8787)
     token: Secret | None = None
+    sign_in_token: Secret | None = None  # set: the sign-in endpoints are on, for it alone
 
     @model_validator(mode="before")
     @classmethod
     def _read_token(cls, data: Any, info: ValidationInfo) -> Any:
-        if isinstance(data, dict) and {"token", "token_file", "token_env"} & data.keys():
-            return take_secret(data, "token", load_context(info))
+        for name in ("token", "sign_in_token"):
+            if isinstance(data, dict) and {name, f"{name}_file", f"{name}_env"} & data.keys():
+                data = take_secret(data, name, load_context(info))
         return data
 
     @field_validator("listen", mode="plain")
@@ -206,6 +209,12 @@ class Api(Settings):
             raise ValueError(
                 "listening beyond this machine needs a token: set token_file or token_env"
             )
+        if (
+            self.token is not None
+            and self.sign_in_token is not None
+            and self.token.reveal() == self.sign_in_token.reveal()
+        ):
+            raise ValueError("the sign-in token has to differ from the token")
         return self
 
     @field_serializer("listen")

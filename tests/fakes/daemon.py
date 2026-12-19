@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 
+from immich_icloud_sync.api.sign_in import Begin
 from immich_icloud_sync.daemon.runner import Trigger
 from immich_icloud_sync.icloud.model import Library
 from immich_icloud_sync.state.store import StateStore
@@ -52,6 +53,7 @@ def daemon(
     config: str = CONFIG,
     transport: httpx.BaseTransport | None = None,
     accounts: dict[str, Any] | None = None,
+    begin: Begin | None = None,
 ) -> Result:
     """Run `daemon` while `script` drives it from another thread; the daemon stops after it."""
 
@@ -71,4 +73,5 @@ def daemon(
         icloud=icloud() if accounts is None else accounts,
         transport=transport or assets_server(KEYS).transport,
         signals=signals,
+        begin=begin,
     )

@@ -66,6 +66,7 @@ Checked in December 2026 against a real two-person Shared Library (33,000 photos
 | F26 | pyicloud's trusted-device challenge is single-use: a code that Apple refuses spends it, and since pyicloud 2026.12.1 `validate_2fa_code` then raises `PyiCloudTrustedDeviceChallengeRequiredException`; the right code given next would be refused too, until a new one is asked for with `request_2fa_code`. A code sent by text message, or one already shown on a device (`use_existing_trusted_device_code`), keeps no such challenge: a refusal returns `False` and nothing new is sent. Checked on a real account with `auth`. | A spent challenge asks Apple for a new code; a plain refusal asks for the code again. |
 | F27 | A sign-in started where an earlier one had stopped, its session directory holding what that attempt left, had the right code refused three times on a real account, though the device showed the prompt at once; the same account signed in at the first code from an empty directory. pyicloud starts from the cookies and tokens it finds in its directory before it asks for the password. | `auth` starts each sign-in from an empty directory beside the session, which takes the session's place only once Apple trusts it: a sign-in that fails, or is stopped, leaves the session as it was. |
 | F28 | When Apple wants an account to accept new iCloud terms, pyicloud raises `PyiCloudAcceptTermsException` at sign-in rather than accept them, unless asked to. Seen on a real account. | The tool never accepts terms for a person: `auth`, and a pass that meets it, say so, and the person accepts them on one of their devices or at icloud.com. |
+| F29 | pyicloud asks for a code as soon as Apple accepts the password, inside the constructor of `PyiCloudService`, and with a trusted device that request can wait until the person allows the sign-in on it; not allowed, Apple sends a text message after about 30 seconds. After several sign-ins in a short time Apple sends no code for a while, and asking fails. Checked on a real account, with `auth` and from the status page. | Signing in defers the request until the code is asked for; the status page asks on a thread of its own (D21). A request that fails ends the sign-in, with a word to wait a few minutes. |
 
 F10 to F13 and F18 to F22 were checked from the account that created the Shared Library, F14 from
 the other member's, F23 on throwaway Immich and Noodle Gallery servers, F24 from both.
@@ -114,6 +115,7 @@ the other member's, F23 on throwaway Immich and Noodle Gallery servers, F24 from
 | D18 | MIT licence. | The licence of the two iCloud libraries; the tool talks to Immich over HTTP and embeds none of its code. |
 | D19 | Supported servers: Immich 3.x from 3.4, and the Noodle Gallery releases built on it. Any other version is refused at start-up. | What CI tests is what is supported; a new major version gets its own CI job before it is accepted. |
 | D20 | `reconcile` compares iCloud with Immich **without downloading a file**: every library is read in full, every asset of each account is listed (the locked folder is out of reach, R5). Assets are listed through the search's flat filters, deprecated since Immich 3.2: they move to `filter` before Immich 4. A file is matched by its size, then its name (the same stem, or one that starts with its original's, as other tools name edits and Live Photo videos; accents and symbols dropped, F25), then the closest date; one Immich has not sized yet, by its name. A photo is found when its original is, in whichever account holds it, in the trash too: one deleted in Immich stays deleted. `--adopt` records the photos found as imported in that account, and the Shared Library ones as published, with no flag applied yet: the next pass applies Photos' favourites (D9: adding, never removing) and hiding. It writes the local state only. | Fingerprints are not Immich checksums (F12). A library another tool built has to be followed, not imported again: a copy in another account, or a second publication, would undo its work. |
+| D21 | **Signing in from the status page**, off unless a second token is set (`[api] sign_in_token_file` or `_env`): the steps of `auth` in requests, the password, then the code, each answered at once. Only the sign-in token reaches the sign-in endpoints, and it reaches all the main token does, so read-only clients keep the main one. The page still holds no data (D14): the password goes from the form to the API and on to Apple, never kept; the Apple ID stays in the configuration and is in no answer. The form shows only in a secure context (HTTPS, or the page opened on this machine): TLS is left to a reverse proxy. A sign-in works in `sessions/<account>.signing-in`, as `auth` does (F27), and takes the session's place once Apple trusts it. It waits for its code ten minutes at most, and ends once signed in, refused, given up, replaced by a new password, out of time, or when the daemon stops. A pass and a sign-in never share an account: a sign-in is refused while a pass reads it, and a pass skips an account whose sign-in waits for its code, as an expired one (§8.3). Asking Apple for a code can wait for the person's device (F29), so it runs on its own thread, followed by the page. Three refused passwords hold an account back for fifteen minutes. A sign-in asks for no pass; it leaves the moment it succeeded in the session, so the status shows the account signed in until the next pass reads it, whether it signed in here or with `auth`. `#sign-in=<account>` in the page's address opens that account's sign-in, when it has to sign in. A prompt already on the person's devices stays when a sign-in ends: Apple offers no way to withdraw it. | A session ends every few weeks (R2), for each person of the household: signing in should not need a shell on the server. A token kept apart keeps that power away from the clients that only read. |
 
 ## 6. Architecture
 
@@ -244,6 +246,7 @@ events = ["session_expired", "run_failed"]   # and "brake_engaged" with deletion
 
 The state file and the iCloud sessions live in `data_dir`. `auth <account>` is the only interactive
 command: it asks for the Apple password and the 2FA code, and stores the session, never the password.
+With a sign-in token, the status page does the same through the API (D21).
 Every setting is described in [configuration.md](configuration.md).
 
 ## 8. Safety invariants
@@ -279,6 +282,10 @@ Each one is backed by at least one test named after it.
 | `GET /metrics` | Prometheus text format |
 | `POST /api/v1/sync` | Trigger a pass now (`{"full": true}` for a reconcile). A trigger during a pass queues exactly one more. |
 | `POST /api/v1/deletions/accept` | Release the brake for the pending deletions |
+| `POST /api/v1/accounts/<account>/sign-in` | With the sign-in token: the password; signs in, or waits for a code (D21) |
+| `GET /api/v1/accounts/<account>/sign-in` | With the sign-in token: where that sign-in stands while Apple is asked for a code |
+| `POST /api/v1/accounts/<account>/sign-in/code` | With the sign-in token: the two-factor code of the sign-in that waits for it |
+| `DELETE /api/v1/accounts/<account>/sign-in` | With the sign-in token: gives up the sign-in that waits |
 
 `SIGUSR1` and `immich-icloud-sync trigger` do the same as `POST /api/v1/sync`.
 
@@ -316,7 +323,7 @@ path and reads icloudpd's logs; this one identifies them by record.
 | # | Risk | Mitigation |
 | --- | --- | --- |
 | R1 | The iCloud web API is private and can change. | One adapter behind a port; recorded fixtures make a change visible; pyicloud is a shared dependency with an active community. |
-| R2 | A session expires every few weeks and only a human can renew it. | Expiry is detected, announced once a day, and blocks nothing but its own account's reads and every removal. |
+| R2 | A session expires every few weeks and only a human can renew it. | Expiry is detected, announced once a day, and blocks nothing but its own account's reads and every removal. The person can sign in again from the status page (D21). |
 | R3 | Immich's API changes between major versions. | CI runs against the supported versions; the client declares the versions it accepts and refuses others at start-up. |
 | R4 | A bug in a tool that trashes photos. | Deletions off by default, §8, dry run. |
 | R5 | A locked photo cannot be read with an API key. | Un-hiding and trashing a locked photo, and stacking an edit made after it was locked, are left to its owner: the photo stays locked and the pass says so. |
