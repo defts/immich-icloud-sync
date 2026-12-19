@@ -146,9 +146,9 @@ def read_pass(
     *,
     tell: Tell,
 ) -> tuple[list[PlannedImport | Skipped], list[AccountPass]]:
-    """Read every photo of every library in full, telling each library as it is read, and say
-    what a pass would do with each photo were it new: import it for an account, or leave it out.
-    Nothing is changed but who each account is in iCloud."""
+    """Read every photo of every library in full, telling each library as it is read and the
+    records it cannot read, and say what a pass would do with each photo were it new: import it
+    for an account, or leave it out. Nothing is changed but who each account is in iCloud."""
     photos: list[PlannedImport | Skipped] = []
 
     def read(
@@ -157,8 +157,11 @@ def read_pass(
         library: Library,
         owner: str | Owners,
     ) -> None:
-        listed = icloud.changes(library, None).photos
+        changes = icloud.changes(library, None)
+        listed = changes.photos
         tell(f"{account.name}, {library.kind} library read: {len(listed)} in iCloud")
+        for reason in changes.unreadable:
+            tell(f"  unreadable: {reason}")
         plan = _plan_imports(library, listed, {}, state=state, options=options, owner=owner)
         decided: list[PlannedImport | Skipped] = [*plan.items, *plan.skipped]
         photos.extend(decided)

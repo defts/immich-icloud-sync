@@ -1,10 +1,13 @@
 from dataclasses import replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+
+import pytest
 
 from immich_icloud_sync.icloud.model import Library, Photo, Role
 from immich_icloud_sync.immich.models import Asset, Visibility
 from immich_icloud_sync.rules.imports import Action, PlannedImport, Skipped
-from immich_icloud_sync.rules.reconcile import Found, Missing, reconcile
+from immich_icloud_sync.rules.reconcile import Found, Gone, Missing, reconcile
+from immich_icloud_sync.state.records import ImportState
 from tests.fakes.icloud import photo
 
 SHARED = Library("shared", "SharedSync-0000")
@@ -34,7 +37,7 @@ def test_a_photo_whose_files_immich_holds_is_found_with_each_of_them() -> None:
     live = photo(1, roles=LIVE)
     held = [asset(live, role) for role in LIVE]
 
-    result = reconcile([new(live)], {"alice": held})
+    result = reconcile([new(live)], {"alice": held}, {})
 
     assert result.found == (
         Found(live, "alice", {role: f"{live.resource(role).filename}@R0001" for role in LIVE}),
@@ -50,7 +53,7 @@ def test_names_another_tool_gave_still_match() -> None:
         asset(live, Role.EDITED, name="IMG_0001-adjusted.HEIC"),
     ]
 
-    [found] = reconcile([new(live)], {"alice": held}).found
+    [found] = reconcile([new(live)], {"alice": held}, {}).found
 
     assert set(found.files) == set(LIVE)
 
@@ -61,14 +64,14 @@ def test_names_without_their_accents_and_symbols_still_match() -> None:
     renamed = replace(photo(1), resources=(replace(original, filename="Crème™ brûlée.jpg"),))
     held = asset(renamed, Role.ORIGINAL, name="Creme brulee_QWJjZGV.JPG")
 
-    assert reconcile([new(renamed)], {"alice": [held]}).missing == ()
+    assert reconcile([new(renamed)], {"alice": [held]}, {}).missing == ()
 
 
 def test_a_file_of_another_size_or_name_is_another_file() -> None:
     first = photo(1)
     held = [asset(first, Role.ORIGINAL, size=1), asset(first, Role.ORIGINAL, name="DSC_0001.JPG")]
 
-    result = reconcile([new(first)], {"alice": held})
+    result = reconcile([new(first)], {"alice": held}, {})
 
     assert result.missing == (Missing(first, "alice"),)
     assert result.extra == {"alice": 2}
@@ -77,7 +80,9 @@ def test_a_file_of_another_size_or_name_is_another_file() -> None:
 def test_a_photo_held_by_another_account_is_found_there() -> None:
     shared = photo(1, library=SHARED)
 
-    [found] = reconcile([new(shared)], {"alice": [], "bob": [asset(shared, Role.ORIGINAL)]}).found
+    [found] = reconcile(
+        [new(shared)], {"alice": [], "bob": [asset(shared, Role.ORIGINAL)]}, {}
+    ).found
 
     assert (found.owner, found.expected) == ("bob", "alice")
 
@@ -88,7 +93,7 @@ def test_the_expected_account_and_then_the_closest_date_win() -> None:
     near = Asset("near", near.filename, near.size, near.taken_at, near.visibility)
     assets = {"alice": [far, near], "bob": [asset(first, Role.ORIGINAL)]}
 
-    [found] = reconcile([new(first)], assets).found
+    [found] = reconcile([new(first)], assets, {}).found
 
     assert found.files[Role.ORIGINAL] == "near"
 
@@ -100,7 +105,7 @@ def test_the_other_files_of_a_photo_count_in_its_owner_account_only() -> None:
         "bob": [asset(live, Role.EDITED), asset(live, Role.LIVE_VIDEO)],
     }
 
-    [found] = reconcile([new(live)], assets).found
+    [found] = reconcile([new(live)], assets, {}).found
 
     assert set(found.files) == {Role.ORIGINAL}
 
@@ -110,22 +115,77 @@ def test_an_asset_immich_has_not_sized_yet_matches_by_name() -> None:
     unsized = asset(first, Role.ORIGINAL)
     unsized = Asset(unsized.id, unsized.filename, None, unsized.taken_at, unsized.visibility)
 
-    assert reconcile([new(first)], {"alice": [unsized]}).missing == ()
+    assert reconcile([new(first)], {"alice": [unsized]}, {}).missing == ()
 
 
 def test_a_photo_deleted_in_immich_is_found_in_its_trash() -> None:
     first = photo(1)
     trashed = replace(asset(first, Role.ORIGINAL), trashed=True)
 
-    [found] = reconcile([new(first)], {"alice": [trashed]}).found
+    [found] = reconcile([new(first)], {"alice": [trashed]}, {}).found
 
     assert found.trashed
+
+
+def test_a_photo_imported_then_deleted_for_good_in_immich_is_gone_not_missing() -> None:
+    """A pass never uploads an original again: one no account lists was deleted in Immich."""
+    first = photo(1)
+    imported = {first.key: ImportState("alice", {Role.ORIGINAL: "a1"})}
+
+    result = reconcile([new(first)], {"alice": []}, imported)
+
+    assert (result.gone, result.missing) == ((Gone(first, locked=False),), ())
+
+
+def test_a_photo_imported_to_the_locked_folder_is_gone_out_of_reach() -> None:
+    hidden = photo(1, hidden=True)
+    imported = {hidden.key: ImportState("alice", {Role.ORIGINAL: "a1"}, locking=True)}
+
+    result = reconcile([new(hidden)], {"alice": []}, imported)
+
+    assert (result.gone, result.missing) == ((Gone(hidden, locked=True),), ())
+
+
+def test_photos_gone_from_immich_come_the_newest_first() -> None:
+    old, recent = photo(1, taken="2020-01-01T10:00:00+00:00"), photo(2)
+    imported = {p.key: ImportState("alice", {Role.ORIGINAL: p.filename}) for p in (old, recent)}
+
+    result = reconcile([new(old), new(recent)], {"alice": []}, imported)
+
+    assert [item.photo for item in result.gone] == [recent, old]
+
+
+OTHER = asset(photo(2), Role.ORIGINAL)
+
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        pytest.param(ImportState("alice", {}), id="stopped before its original"),
+        pytest.param(
+            ImportState("alice", {Role.ORIGINAL: OTHER.id}), id="adopted on a listed asset"
+        ),
+        pytest.param(ImportState("carol", {Role.ORIGINAL: "a1"}), id="its account not configured"),
+        pytest.param(
+            ImportState(
+                "alice", {Role.ORIGINAL: "a1"}, trashed_at=datetime(2026, 12, 1, tzinfo=UTC)
+            ),
+            id="trashed by the tool, brought back in Photos",
+        ),
+    ],
+)
+def test_an_import_not_shown_to_be_gone_stays_missing(state: ImportState) -> None:
+    first = photo(1)
+
+    result = reconcile([new(first)], {"alice": [OTHER]}, {first.key: state})
+
+    assert (result.missing, result.gone) == ((Missing(first, "alice"),), ())
 
 
 def test_photos_immich_lacks_are_missing_the_newest_first_with_what_a_pass_would_do() -> None:
     old, new_one = photo(1, taken="2020-01-01T10:00:00+00:00"), photo(2)
 
-    result = reconcile([Skipped(old, "hidden"), new(new_one)], {"alice": []})
+    result = reconcile([Skipped(old, "hidden"), new(new_one)], {"alice": []}, {})
 
     assert result.missing == (Missing(new_one, "alice"), Missing(old, None, "hidden"))
 
@@ -133,7 +193,9 @@ def test_photos_immich_lacks_are_missing_the_newest_first_with_what_a_pass_would
 def test_a_photo_a_pass_would_leave_out_is_found_in_any_account() -> None:
     hidden = photo(1, hidden=True)
 
-    [found] = reconcile([Skipped(hidden, "hidden")], {"bob": [asset(hidden, Role.ORIGINAL)]}).found
+    [found] = reconcile(
+        [Skipped(hidden, "hidden")], {"bob": [asset(hidden, Role.ORIGINAL)]}, {}
+    ).found
 
     assert (found.owner, found.expected) == ("bob", None)
 
@@ -143,7 +205,7 @@ def test_photos_duplicated_in_photos_share_one_asset() -> None:
     first = photo(1)
     twin = Photo(**{**first.__dict__, "key": photo(2).key})
 
-    result = reconcile([new(first), new(twin)], {"alice": [asset(first, Role.ORIGINAL)]})
+    result = reconcile([new(first), new(twin)], {"alice": [asset(first, Role.ORIGINAL)]}, {})
 
     assert len(result.found) == 2
     assert result.extra == {}
