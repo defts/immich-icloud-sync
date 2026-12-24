@@ -334,6 +334,9 @@ def test_a_space_refusing_one_by_one_for_another_reason_raises() -> None:
         stub.client().publish(Destination("space", "s1", "Family"), ["a", "b"])
 
 
+ALICE = {"id": "id-alice", "email": "alice@example.com", "name": "Alice"}
+
+
 def test_every_asset_a_key_reaches_is_listed_page_by_page() -> None:
     def search(request: httpx.Request) -> httpx.Response:
         sent = body(request)
@@ -342,6 +345,7 @@ def test_every_asset_a_key_reaches_is_listed_page_by_page() -> None:
         if visibility == "timeline":
             item = {
                 "id": "t2" if second else "t1",
+                "ownerId": "id-alice",
                 "originalFileName": "IMG_0001.HEIC",
                 "fileCreatedAt": "2026-11-28T17:02:00.000Z",
                 "exifInfo": {"fileSizeInByte": 1000},
@@ -352,6 +356,7 @@ def test_every_asset_a_key_reaches_is_listed_page_by_page() -> None:
         if visibility == "hidden":
             unsized = {
                 "id": "h1",
+                "ownerId": "id-alice",
                 "originalFileName": "IMG_0001.MOV",
                 "fileCreatedAt": "2026-11-28T17:02:01.000Z",
                 "exifInfo": None,
@@ -359,7 +364,12 @@ def test_every_asset_a_key_reaches_is_listed_page_by_page() -> None:
             return httpx.Response(200, json={"assets": {"items": [unsized], "nextCursor": None}})
         return httpx.Response(200, json={"assets": {"items": [], "nextCursor": None}})
 
-    stub = ImmichStub({("POST", "/api/search/metadata"): search})
+    stub = ImmichStub(
+        {
+            ("GET", "/api/users/me"): httpx.Response(200, json=ALICE),
+            ("POST", "/api/search/metadata"): search,
+        }
+    )
 
     assets = list(stub.client().assets())
 

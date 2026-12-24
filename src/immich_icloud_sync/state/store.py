@@ -153,6 +153,10 @@ class StateStore:
             (str(key.library), key.record, owner, int(favorite), int(hidden), filename, taken),
         )
 
+    def change_owner(self, key: PhotoKey, owner: str) -> None:
+        """Record that a photo's files are in another account than the state said."""
+        self._update(key, "owner = ?", owner)
+
     def save_flags(self, key: PhotoKey, *, favorite: bool, hidden: bool) -> None:
         """Record the flags a photo has in Photos, once they are applied."""
         self._update(key, "favorite = ?, hidden = ?", str(int(favorite)), str(int(hidden)))

@@ -150,7 +150,9 @@ class ImmichClient:
     def assets(self) -> Iterator[Asset]:
         """Every asset of the user an API key can reach: the timeline, the archive, and hidden
         ones such as the videos of Live Photos, the trash included. The locked folder is out of
-        reach (design R5)."""
+        reach (design R5). The search also gives the assets of a partner the user shows in their
+        timeline, which the user cannot change: they are left out."""
+        user = self.me().id
         for visibility in (Visibility.TIMELINE, Visibility.ARCHIVE, Visibility.HIDDEN):
             search = {
                 "filter": {"visibility": {"eq": visibility.value}},
@@ -160,7 +162,8 @@ class ImmichClient:
             page: dict[str, Any] | None = search
             while page is not None:
                 found = self._call("POST", "/search/metadata", json=page)["assets"]
-                yield from (_asset(item, visibility) for item in found["items"])
+                own = (item for item in found["items"] if item["ownerId"] == user)
+                yield from (_asset(item, visibility) for item in own)
                 following = found["nextCursor"]
                 page = search | {"cursor": following} if following else None
 
