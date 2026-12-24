@@ -24,7 +24,9 @@ body {
   font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 main { max-width: 44rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
-h1 { font-size: 1.1rem; margin: 0 0 1rem; color: var(--muted); font-weight: 600; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  margin: 0 0 1rem; }
+h1 { font-size: 1.1rem; margin: 0; color: var(--muted); font-weight: 600; }
 h2 { font-size: 0.8rem; margin: 2rem 0 0.5rem; color: var(--muted); text-transform: uppercase;
   letter-spacing: 0.06em; }
 p { margin: 0.25rem 0; }
@@ -36,6 +38,8 @@ p { margin: 0.25rem 0; }
 button { font: inherit; padding: 0.45rem 0.9rem; border-radius: 0.3rem; cursor: pointer;
   border: 1px solid var(--busy); background: var(--busy); color: var(--back); }
 button.quiet { background: transparent; color: var(--busy); }
+button.link { border: 0; padding: 0; background: none; color: var(--muted); font-size: 0.9rem;
+  text-decoration: underline; }
 button:disabled { opacity: 0.5; cursor: default; }
 .said { color: var(--muted); }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0; }
@@ -64,12 +68,16 @@ label { display: flex; flex-direction: column; gap: 0.25rem; color: var(--muted)
 </head>
 <body>
 <main>
-<h1>immich-icloud-sync</h1>
+<header>
+  <h1>immich-icloud-sync</h1>
+  <button id="change" type="button" class="link" hidden>Change token</button>
+</header>
 <p id="state" class="state idle">Loading…</p>
 <form id="login" hidden>
-  <input id="token" type="password" autocomplete="current-password" placeholder="API token"
-    aria-label="API token" required>
+  <input id="token" type="password" autocomplete="current-password" placeholder="Token"
+    aria-label="Token" required>
   <button type="submit">Open</button>
+  <button id="keep" type="button" class="quiet" hidden>Cancel</button>
 </form>
 <div id="content" hidden>
   <div class="actions">
@@ -119,6 +127,9 @@ const COUNTS = [
 ];
 const $ = (id) => document.getElementById(id);
 let token = localStorage.getItem(KEY);
+let good; // the token the daemon last accepted (null: it asks for none), undefined before
+let entering = false; // whether another token is being entered in place of the good one
+let entered = false; // whether the token was just entered, for the page to say what it does
 let timer;
 let silence;
 let signing = null; // the sign-in in progress: { account, step: "password" or "code" }
@@ -191,15 +202,24 @@ function banner(tone, text) {
 
 async function refresh() {
   clearTimeout(timer);
-  if (document.hidden) return;
+  if (document.hidden || entering) return;
+  const used = token;
+  const left = () => entering || used !== token; // the answer comes too late: leave the form alone
   try {
     const [status, runs] = await Promise.all([
       api("api/v1/status"), api(`api/v1/runs?limit=${RUNS}`),
     ]);
+    if (left()) return;
+    good = token;
+    if (token) localStorage.setItem(KEY, token);
     $("login").hidden = true;
-    $("content").hidden = false;
+    $("content").hidden = $("change").hidden = false;
+    $("change").textContent = token ? "Change token" : "Enter a token";
+    if (entered) say(status.can_sign_in ? "This token signs accounts in too." : "Token changed.");
+    entered = false;
     show(status, runs);
   } catch (error) {
+    if (left()) return;
     if (error instanceof Unauthorized) return ask();
     banner("bad", `No answer from the daemon: ${error.message}.`);
   }
@@ -207,11 +227,24 @@ async function refresh() {
 }
 
 function ask() {
-  $("content").hidden = true;
-  $("login").hidden = false;
-  banner("idle", token ? "This token was refused: enter the API token again."
+  enter(token ? "This token was refused: enter the API token again."
     : "Enter the API token of this daemon. This browser keeps it.");
+}
+
+function enter(text) {
+  $("content").hidden = $("change").hidden = true;
+  $("login").hidden = false;
+  $("keep").hidden = good === undefined || (good === token && !entering);
+  banner("idle", text);
   $("token").focus();
+}
+
+// Asks for another token; the one the page has stays until the daemon accepts the new one.
+function change(text) {
+  entering = true;
+  clearTimeout(timer);
+  cancel();
+  enter(text);
 }
 
 function show(status, runs) {
@@ -225,7 +258,7 @@ function show(status, runs) {
   canSignIn = Boolean(status.can_sign_in);
   const rows = status.accounts.map((found) => account(found, status));
   place($("accounts"), rows.length ? rows : [el("li", "muted", "Shown after the first pass.")]);
-  if (wanted !== null) linked(status);
+  if (wanted !== null && !entering) linked(status);
   $("runs").replaceChildren(...(runs.length ? runs.map((run) => pass(run, current))
     : [el("li", "muted", "No pass yet.")]));
 }
@@ -321,9 +354,12 @@ function linked(status) {
   const found = status.accounts.find((each) => each.account === name);
   if (!found) return say(`No account ${name} on this page.`);
   if (!found.sign_in) return say(`${name} needs no sign-in now.`);
-  if (!canSignIn) return say("Signing in here needs the sign-in token: enter it as the token.");
   if (!window.isSecureContext) {
     return say("Signing in here needs HTTPS, or this page opened on the machine the tool runs on.");
+  }
+  if (!canSignIn) {
+    wanted = name; // opened once the token can
+    return change(`Signing ${name} in needs the sign-in token. This browser keeps it.`);
   }
   if (!signing || signing.account !== name) begin(name);
 }
@@ -509,7 +545,18 @@ $("login").addEventListener("submit", (event) => {
   event.preventDefault();
   token = $("token").value.trim();
   $("token").value = "";
-  localStorage.setItem(KEY, token);
+  entering = false;
+  entered = true;
+  refresh();
+});
+$("change").addEventListener("click", () => {
+  change("Enter the new token. This browser keeps it.");
+});
+$("keep").addEventListener("click", () => {
+  token = good;
+  $("token").value = "";
+  entering = entered = false;
+  wanted = null;
   refresh();
 });
 document.addEventListener("visibilitychange", refresh);

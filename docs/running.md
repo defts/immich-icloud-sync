@@ -160,7 +160,8 @@ otherwise; deletions to accept come with the command to run.
 **Sync now** and **Full read** ask for a pass; accepting deletions stays a command.
 
 The page holds no data: it reads the API from the browser. When the API has a token, the page asks
-for it once, and the browser keeps it.
+for it once, and the browser keeps it. **Change token** puts another in its place, such as the
+sign-in token; the link of an account to sign in asks for that one when it is missing.
 
 ## HTTP API
 
