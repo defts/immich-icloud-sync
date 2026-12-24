@@ -171,7 +171,7 @@ def test_a_hidden_photo_goes_hidden_then_to_the_locked_folder_unstacked(setup: S
 
 def test_the_lock_is_remembered_before_it_is_asked_for(setup: Setup) -> None:
     hidden = photo(1, hidden=True)
-    setup.immich.routes["PUT", "/api/assets"] = httpx.Response(500, json={"message": "down"})
+    setup.immich.routes["PATCH", "/api/assets"] = httpx.Response(500, json={"message": "down"})
 
     with pytest.raises(PhotoFailed):
         setup.run(planned(hidden))
@@ -220,7 +220,7 @@ def test_a_hidden_photo_whose_file_immich_holds_locked_is_finished(setup: Setup)
 def test_a_lock_asked_for_again_still_fails_on_another_refusal(setup: Setup) -> None:
     hidden = photo(1, hidden=True)
     known = {"R0001": ImportState("alice", {Role.ORIGINAL: "old"}, locking=True)}
-    setup.immich.routes["PUT", "/api/assets"] = httpx.Response(500, json={"message": "down"})
+    setup.immich.routes["PATCH", "/api/assets"] = httpx.Response(500, json={"message": "down"})
 
     with pytest.raises(PhotoFailed, match="down"):
         setup.run(planned(hidden, known))
@@ -339,9 +339,9 @@ def test_a_lock_asked_for_again_takes_each_still_alone(setup: Setup) -> None:
 def test_a_refused_change_fails_the_photo_and_records_nothing(setup: Setup) -> None:
     now = photo(1, favorite=True)
     change = flagged(setup, photo(1), now)
-    setup.immich.routes["PUT", "/api/assets"] = httpx.Response(403, json={"message": "no"})
+    setup.immich.routes["PATCH", "/api/assets"] = httpx.Response(403, json={"message": "no"})
 
-    with pytest.raises(PhotoFailed, match="Immich answered 403 to PUT /assets: no"):
+    with pytest.raises(PhotoFailed, match="Immich answered 403 to PATCH /assets: no"):
         set_flags(change, immich=setup.clients(), state=setup.state)
 
     assert plan_flags([now], setup.state.imports(ALICE)) == [change]
@@ -364,7 +364,7 @@ def test_a_resumed_import_gives_its_earlier_stills_the_flags_of_now(setup: Setup
 
 def test_a_live_video_added_later_is_linked_to_its_still(setup: Setup) -> None:
     known = {"R0001": ImportState("alice", {Role.ORIGINAL: "asset-IMG_0001.HEIC"}, NOW)}
-    setup.immich.routes["PUT", "/api/assets/asset-IMG_0001.HEIC"] = httpx.Response(200, json={})
+    setup.immich.routes["PATCH", "/api/assets/asset-IMG_0001.HEIC"] = httpx.Response(200, json={})
 
     setup.run(planned(photo(1, roles=LIVE), known))
 

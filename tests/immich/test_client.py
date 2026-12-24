@@ -111,7 +111,7 @@ def test_a_favourite_live_photo_is_uploaded_with_its_video(tmp_path: Path) -> No
 
 
 def test_assets_are_updated_with_the_given_changes_only() -> None:
-    stub = ImmichStub({("PUT", "/api/assets"): httpx.Response(204)})
+    stub = ImmichStub({("PATCH", "/api/assets"): httpx.Response(204)})
 
     stub.client().update(["a1", "a2"], AssetChanges(favorite=False))
     stub.client().update(["a3"], AssetChanges(visibility=Visibility.LOCKED))
@@ -192,16 +192,11 @@ def test_a_space_is_found_by_its_name() -> None:
 
 
 def test_an_album_is_found_among_owned_and_shared_ones() -> None:
-    def albums(request: httpx.Request) -> httpx.Response:
-        shared = request.url.params["shared"] == "true"
-        found = (
-            [{"id": "a2", "albumName": "Family"}] if shared else [{"id": "a1", "albumName": "Me"}]
-        )
-        return httpx.Response(200, json=found)
-
-    stub = ImmichStub({("GET", "/api/albums"): albums})
+    albums = [{"id": "a1", "albumName": "Me"}, {"id": "a2", "albumName": "Family"}]
+    stub = ImmichStub({("GET", "/api/albums"): httpx.Response(200, json=albums)})
 
     assert stub.client().find_destination("album", "Family") == Destination("album", "a2", "Family")
+    assert len(stub.requests) == 1
 
 
 def test_two_destinations_of_one_name_are_none() -> None:
@@ -209,13 +204,6 @@ def test_two_destinations_of_one_name_are_none() -> None:
     stub = ImmichStub({("GET", "/api/shared-spaces"): httpx.Response(200, json=twice)})
 
     assert stub.client().find_destination("space", "Family") is None
-
-
-def test_an_album_owned_and_shared_is_one_album() -> None:
-    family = [{"id": "a1", "albumName": "Family"}]
-    stub = ImmichStub({("GET", "/api/albums"): httpx.Response(200, json=family)})
-
-    assert stub.client().find_destination("album", "Family") == Destination("album", "a1", "Family")
 
 
 def test_assets_are_published_to_a_space_in_batches() -> None:
@@ -349,26 +337,27 @@ def test_a_space_refusing_one_by_one_for_another_reason_raises() -> None:
 def test_every_asset_a_key_reaches_is_listed_page_by_page() -> None:
     def search(request: httpx.Request) -> httpx.Response:
         sent = body(request)
-        assert (sent["withExif"], sent["withDeleted"]) == (True, True)
-        if sent["visibility"] == "timeline":
+        assert sent["withExif"] is True
+        visibility, second = sent["filter"]["visibility"]["eq"], sent.get("cursor") == "after-t1"
+        if visibility == "timeline":
             item = {
-                "id": f"t{sent['page']}",
+                "id": "t2" if second else "t1",
                 "originalFileName": "IMG_0001.HEIC",
                 "fileCreatedAt": "2026-11-28T17:02:00.000Z",
                 "exifInfo": {"fileSizeInByte": 1000},
-                "isTrashed": sent["page"] == 2,
+                "isTrashed": second,
             }
-            following = "2" if sent["page"] == 1 else None
-            return httpx.Response(200, json={"assets": {"items": [item], "nextPage": following}})
-        if sent["visibility"] == "hidden":
+            following = None if second else "after-t1"
+            return httpx.Response(200, json={"assets": {"items": [item], "nextCursor": following}})
+        if visibility == "hidden":
             unsized = {
                 "id": "h1",
                 "originalFileName": "IMG_0001.MOV",
                 "fileCreatedAt": "2026-11-28T17:02:01.000Z",
                 "exifInfo": None,
             }
-            return httpx.Response(200, json={"assets": {"items": [unsized], "nextPage": None}})
-        return httpx.Response(200, json={"assets": {"items": [], "nextPage": None}})
+            return httpx.Response(200, json={"assets": {"items": [unsized], "nextCursor": None}})
+        return httpx.Response(200, json={"assets": {"items": [], "nextCursor": None}})
 
     stub = ImmichStub({("POST", "/api/search/metadata"): search})
 

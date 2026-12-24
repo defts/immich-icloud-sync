@@ -51,6 +51,8 @@ edits, favourites, hiding and, if you turn them on, deletions follow Photos. See
 
 ## Quick start
 
+It works with Immich 3.4 to 4.x, and with Noodle Gallery 5.11 to 6.x, built on them.
+
 Run it with Docker, `ghcr.io/defts/immich-icloud-sync` for amd64 and arm64, and
 [examples/compose.yaml](examples/compose.yaml) ([running it with Docker](docs/running.md#docker));
 or install it with Python 3.12 or later: `uv tool install immich-icloud-sync` (or `pipx install`).

@@ -10,8 +10,9 @@ from immich_icloud_sync.immich.client import ImmichClient
 from immich_icloud_sync.immich.errors import ImmichRefused, ImmichUnreachable
 from immich_icloud_sync.immich.models import Destination, ServerVersion, User
 
-SUPPORTED_MAJOR = 3
-MINIMUM_MINOR = 4
+# The Immich versions accepted, one release of each major being tested in CI (design D19).
+OLDEST = (3, 4)  # major, minor
+NEWEST_MAJOR = 4
 
 # Every permission the client's calls need. The contract tests run with a key holding exactly these.
 REQUIRED_PERMISSIONS = frozenset({"user.read", "asset.upload", "asset.update", "stack.create"})
@@ -110,8 +111,8 @@ def _destinations(
 
 def _check(clients: Mapping[str, ImmichClient], required: frozenset[str]) -> ServerCheck:
     version = next(iter(clients.values())).version()
-    if version.major != SUPPORTED_MAJOR or version.minor < MINIMUM_MINOR:
-        supported = f"{SUPPORTED_MAJOR}.{MINIMUM_MINOR} and later {SUPPORTED_MAJOR}.x versions"
+    if (version.major, version.minor) < OLDEST or version.major > NEWEST_MAJOR:
+        supported = f"{OLDEST[0]}.{OLDEST[1]} to {NEWEST_MAJOR}.x"
         raise ServerProblems(
             [f"Immich {version} is not supported: immich-icloud-sync works with Immich {supported}"]
         )

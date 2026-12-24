@@ -50,7 +50,6 @@ def test_the_server_is_ready_for_a_key_with_the_required_permissions(
 ) -> None:
     check = check_server({"alice": client})
 
-    assert check.version.major == 3
     assert check.users["alice"].email == person.email
 
 
@@ -212,8 +211,9 @@ def test_a_locked_asset_is_out_of_reach_of_the_api_key(
 
 
 def test_every_asset_the_key_reaches_is_listed_with_its_size(
-    server: Server, person: Person, tmp_path: Path
+    server: Server, person: Person, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr("immich_icloud_sync.immich.client.SEARCH_PAGE", 1)  # of one date: ties
     key = person.api_key(REQUIRED_PERMISSIONS | READING_PERMISSIONS | DELETION_PERMISSIONS)
     with ImmichClient(server.url, key) as c:
         motion_file, still_file = video(tmp_path, "IMG_0001.MOV"), image(tmp_path, "IMG_0001.PNG")
