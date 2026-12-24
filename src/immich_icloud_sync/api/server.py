@@ -1,15 +1,17 @@
 """The daemon's HTTP API: health, status, the passes of late, metrics, and asking for a pass (§9);
-and at `/`, a status page that reads it.
+with a sign-in token, signing accounts in (D21); and at `/`, a status page that reads it.
 
 It answers on its own thread. Every endpoint but `/healthz` and the page needs the bearer token
-when one is set; one is required as soon as the API listens beyond this machine (D14). The page
-holds no data: it asks the browser for the token, and reads the API with it.
+when one is set; one is required as soon as the API listens beyond this machine (D14). The sign-in
+endpoints need the sign-in token, which also does all the token does. The page holds no data: it
+asks the browser for the token, and reads the API with it.
 """
 
 import base64
 import hashlib
 import hmac
 import json
+import re
 import socket
 import threading
 from collections.abc import Callable
@@ -20,10 +22,12 @@ from importlib.resources import files
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+from immich_icloud_sync.api.sign_in import SignInRefused, WebSignIn
 from immich_icloud_sync.daemon.runner import Trigger
 
 MAX_RUNS = 100
 MAX_BODY = 1024
+SIGN_IN = re.compile(r"/api/v1/accounts/(?P<account>[a-z0-9_-]+)/sign-in(?P<code>/code)?")
 PAGE = files("immich_icloud_sync.api").joinpath("page.html").read_text(encoding="utf-8")
 
 
@@ -58,6 +62,7 @@ class Views:
     runs: Callable[[int], list[dict[str, Any]]]
     metrics: Callable[[], str]
     accept: Callable[[], int]  # accepts the deletions the brake holds; how many
+    sign_in: WebSignIn | None = None  # None: accounts sign in with `auth` only
 
 
 class ListenFailed(Exception):
@@ -66,9 +71,15 @@ class ListenFailed(Exception):
 
 class Api:
     def __init__(
-        self, *, listen: tuple[str, int], token: str | None, views: Views, trigger: Trigger
+        self,
+        *,
+        listen: tuple[str, int],
+        token: str | None,
+        views: Views,
+        trigger: Trigger,
+        sign_in_token: str | None = None,
     ) -> None:
-        handler = _handler(token, views, trigger)
+        handler = _handler(token, sign_in_token, views, trigger)
         host, port = listen
         server = ThreadingHTTPServer
         if ":" in host:
@@ -98,7 +109,9 @@ class _IPv6Server(ThreadingHTTPServer):
     address_family = socket.AF_INET6
 
 
-def _handler(token: str | None, views: Views, trigger: Trigger) -> type[BaseHTTPRequestHandler]:
+def _handler(
+    token: str | None, sign_in_token: str | None, views: Views, trigger: Trigger
+) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "immich-icloud-sync"
 
@@ -109,10 +122,14 @@ def _handler(token: str | None, views: Views, trigger: Trigger) -> type[BaseHTTP
             elif path == "/":
                 page = PAGE.encode()
                 self._send(HTTPStatus.OK, "text/html; charset=utf-8", page, PAGE_HEADERS)
+            elif (signing := SIGN_IN.fullmatch(path)) and not signing["code"]:
+                if self._signing_allowed():
+                    self._sign_in(lambda: _on(views).progress(signing["account"]))
             elif not self._allowed():
                 return
             elif path == "/api/v1/status":
-                self._json(HTTPStatus.OK, views.status())
+                can = views.sign_in is not None and self._who() == "sign-in"
+                self._json(HTTPStatus.OK, {**views.status(), "can_sign_in": can})
             elif path == "/api/v1/runs":
                 limit = query.get("limit", ["20"])[0]
                 count = min(int(limit), MAX_RUNS) if limit.isdigit() else 20
@@ -125,6 +142,22 @@ def _handler(token: str | None, views: Views, trigger: Trigger) -> type[BaseHTTP
 
         def do_POST(self) -> None:
             path, _ = self._target()
+            given = self.headers.get("Content-Length", "0")
+            length = int(given) if given.isdigit() else 0
+            body = self.rfile.read(min(length, MAX_BODY))  # read first: a reset loses the answer
+            if signing := SIGN_IN.fullmatch(path):
+                if self._signing_allowed():
+                    field = "code" if signing["code"] else "password"
+                    given_value = _field(body, field)
+                    if given_value is None:
+                        self._json(HTTPStatus.BAD_REQUEST, {"error": f'the body needs "{field}"'})
+                        return
+                    account = signing["account"]
+                    if signing["code"]:
+                        self._sign_in(lambda: _on(views).code(account, given_value))
+                    else:
+                        self._sign_in(lambda: _on(views).password(account, given_value))
+                return
             if not self._allowed():
                 return
             if path == "/api/v1/deletions/accept":
@@ -133,16 +166,24 @@ def _handler(token: str | None, views: Views, trigger: Trigger) -> type[BaseHTTP
             if path != "/api/v1/sync":
                 self._json(HTTPStatus.NOT_FOUND, {"error": "no such endpoint"})
                 return
-            given = self.headers.get("Content-Length", "0")
-            length = int(given) if given.isdigit() else 0
             try:
-                asked = json.loads(self.rfile.read(min(length, MAX_BODY)) or b"{}")
+                asked = json.loads(body or b"{}")
                 full = asked.get("full", False) is True if isinstance(asked, dict) else False
             except ValueError:
                 self._json(HTTPStatus.BAD_REQUEST, {"error": "the body is not JSON"})
                 return
             trigger.ask(full=full)
             self._json(HTTPStatus.ACCEPTED, {"queued": True, "full": full})
+
+        def do_DELETE(self) -> None:
+            path, _ = self._target()
+            signing = SIGN_IN.fullmatch(path)
+            if signing is None or signing["code"]:
+                if self._allowed():
+                    self._json(HTTPStatus.NOT_FOUND, {"error": "no such endpoint"})
+                return
+            if self._signing_allowed():
+                self._sign_in(lambda: _on(views).cancel(signing["account"]))
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 — the base's name
             """Requests are not logged: a token could show up in a misused URL."""
@@ -151,14 +192,47 @@ def _handler(token: str | None, views: Views, trigger: Trigger) -> type[BaseHTTP
             parts = urlsplit(self.path)
             return parts.path, parse_qs(parts.query)
 
+        def _who(self) -> str:
+            """Which token the request carries: "sign-in", "token", or "none"."""
+            given = self.headers.get("Authorization", "").encode()
+            if sign_in_token is not None and hmac.compare_digest(
+                given, f"Bearer {sign_in_token}".encode()
+            ):
+                return "sign-in"
+            if token is not None and hmac.compare_digest(given, f"Bearer {token}".encode()):
+                return "token"
+            return "none"
+
         def _allowed(self) -> bool:
-            if token is None:
-                return True
-            given = self.headers.get("Authorization", "")
-            if hmac.compare_digest(given.encode(), f"Bearer {token}".encode()):
+            if token is None or self._who() != "none":
                 return True
             self._json(HTTPStatus.UNAUTHORIZED, {"error": "a bearer token is needed"})
             return False
+
+        def _signing_allowed(self) -> bool:
+            """The sign-in endpoints: off without a sign-in token, open to it alone."""
+            if views.sign_in is None:
+                if self._allowed():
+                    off = "signing in here is off ([api] sign_in_token)"
+                    self._json(HTTPStatus.NOT_FOUND, {"error": off})
+                return False
+            who = self._who()
+            if who == "sign-in":
+                return True
+            if who == "token":
+                refused = "this token cannot sign accounts in: use the sign-in token"
+                self._json(HTTPStatus.FORBIDDEN, {"error": refused})
+            else:
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "the sign-in token is needed"})
+            return False
+
+        def _sign_in(self, step: Callable[[], dict[str, Any]]) -> None:
+            try:
+                answer = step()
+            except SignInRefused as refused:
+                self._json(HTTPStatus(refused.status), {"error": str(refused)})
+                return
+            self._json(HTTPStatus.OK, answer)
 
         def _json(self, status: HTTPStatus, body: Any) -> None:
             self._send(status, "application/json", json.dumps(body, default=str).encode())
@@ -175,3 +249,18 @@ def _handler(token: str | None, views: Views, trigger: Trigger) -> type[BaseHTTP
             self.wfile.write(body)
 
     return Handler
+
+
+def _on(views: Views) -> WebSignIn:
+    assert views.sign_in is not None  # noqa: S101 — checked by `_signing_allowed`
+    return views.sign_in
+
+
+def _field(body: bytes, name: str) -> str | None:
+    """The text `name` of a JSON body, or None."""
+    try:
+        asked = json.loads(body or b"null")
+    except ValueError:
+        return None
+    value = asked.get(name) if isinstance(asked, dict) else None
+    return value if isinstance(value, str) else None

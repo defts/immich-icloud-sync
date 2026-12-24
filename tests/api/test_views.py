@@ -58,6 +58,7 @@ def test_the_status_shows_the_schedule_the_last_pass_and_each_account() -> None:
             "account": "alice",
             "readable": True,
             "sign_in": False,
+            "signed_in": None,
             "problem": None,
             "last_read": "2026-12-06T05:01:00+00:00",
         },
@@ -65,6 +66,7 @@ def test_the_status_shows_the_schedule_the_last_pass_and_each_account() -> None:
             "account": "bob",
             "readable": False,
             "sign_in": True,
+            "signed_in": None,
             "problem": "expired",
             "last_read": "2026-12-06T04:01:00+00:00",
         },
@@ -207,3 +209,38 @@ def test_an_account_read_before_the_journal_began_is_dated_by_its_cursor() -> No
     assert by_name == {"alice": "2026-12-06T06:01:00+00:00", "bob": long_ago.isoformat()}
     text = status_text([unreadable], UTC, read_at={"personal:bob": long_ago})
     assert text[2].startswith("  bob: not read since 2026-12-03 03:00: expired")
+
+
+def test_an_account_signed_in_since_the_last_pass_waits_for_the_next() -> None:
+    signed = {"bob": T0 + timedelta(hours=2, minutes=30)}  # after pass 2 started
+
+    status = status_view(RUNS, running=False, next_pass=T0, next_full=None, signed_in=signed)
+    text = status_text(RUNS, UTC, signed_in=signed)
+
+    bob = status["accounts"][1]
+    assert (bob["readable"], bob["sign_in"]) == (False, False)
+    assert bob["signed_in"] == "2026-12-06T05:30:00+00:00"
+    assert "  bob: signed in at 2026-12-06 05:30, read at the next pass" in text
+
+
+def test_a_sign_in_older_than_the_last_pass_still_asks_for_another() -> None:
+    signed = {"bob": T0 + timedelta(hours=1, minutes=30)}  # before pass 2 started
+
+    bob = status_view(RUNS, running=False, next_pass=T0, next_full=None, signed_in=signed)[
+        "accounts"
+    ][1]
+
+    assert (bob["sign_in"], bob["signed_in"]) == (True, None)
+
+
+def test_an_account_read_by_the_pass_running_now_counts_as_read() -> None:
+    read_at = {"personal:bob": T0 + timedelta(hours=3, minutes=30)}  # read by pass 3, running
+
+    bob = status_view(RUNS, running=True, next_pass=None, next_full=None, read_at=read_at)[
+        "accounts"
+    ][1]
+    text = status_text(RUNS, UTC, read_at=read_at)
+
+    assert (bob["readable"], bob["problem"], bob["sign_in"]) == (True, None, False)
+    assert bob["last_read"] == "2026-12-06T06:30:00+00:00"
+    assert "  bob: read" in text

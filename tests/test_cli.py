@@ -365,6 +365,7 @@ def test_check_prints_the_configuration_and_the_server(tmp_path: Path) -> None:
         "  schedule.full_scan             Sun 03:30",
         "  api.listen                     127.0.0.1:8787",
         "  api.token                      none",
+        "  api.sign_in_token              none",
         "  account alice: Apple ID alice@example.com, "
         "Immich API key from environment variable KEY_ALICE",
         f"  account bob: Apple ID bob@example.com, Immich API key from file {tmp_path / 'bob.key'}",
