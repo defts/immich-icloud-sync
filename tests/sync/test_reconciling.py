@@ -28,7 +28,9 @@ def test_photos_found_are_recorded_as_imported_where_they_are(state: StateStore)
         Found(shared, "bob", {Role.ORIGINAL: "o2"}, expected="alice"),
     )
 
-    adopted = adopt(Reconciliation(found, (), {}), state, target="space:Family", now=lambda: NOW)
+    adopted = adopt(
+        Reconciliation(found, (), {}, ()), state, target="space:Family", now=lambda: NOW
+    )
 
     assert adopted == 2
     first = state.imports(ALICE)["R0001"]
@@ -48,7 +50,7 @@ def test_a_photo_the_state_knows_is_left_as_it_is(state: StateStore) -> None:
     state.start_import(known.key, owner="bob")
 
     adopted = adopt(
-        Reconciliation((Found(known, "alice", {Role.ORIGINAL: "o1"}),), (), {}),
+        Reconciliation((Found(known, "alice", {Role.ORIGINAL: "o1"}),), (), {}, ()),
         state,
         target=None,
         now=lambda: NOW,

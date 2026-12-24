@@ -71,10 +71,13 @@ immich-icloud-sync reconcile
 
 It reads every library in full, lists the assets of each account, and says, library by library:
 
-- `missing`: the photos Immich lacks that a pass would import; those it would leave out, older
-  than `import.since` for instance, are counted;
+- `missing`: the photos Immich lacks; a pass imports those it has not imported or adopted before.
+  Those it would leave out, older than `import.since` for instance, are counted;
 - `partial`: the photos Immich holds without every file, such as an edit;
 - `trashed`: the photos in Immich's trash, deleted there; they stay there;
+- `deleted`: the photos a pass imported that Immich no longer has, deleted there for good; no
+  pass imports them again. Those a pass put in the locked folder, out of reach of an API key, are
+  counted;
 - `owner`: the photos in another account than a pass would choose; they stay there;
 - how many assets have no photo in iCloud: files from elsewhere, left alone.
 
@@ -92,6 +95,16 @@ Adopting records the photos found as imported, in the account that holds them, a
 to Immich. Shared Library photos count as published, so one taken out of the target stays out. The
 next pass imports the missing photos and files, applies the favourites of Photos, adding them and
 never removing one Immich has, and locks the photos hidden in Photos.
+
+## Freeing space in iCloud
+
+The tool never deletes anything in iCloud. Before deleting photos there, run `reconcile`. When it
+succeeds and no photo is missing, partial, left out or unreadable, every photo of the libraries it
+read is in Immich, or was deleted there; it checks the files the configuration imports, not those
+it leaves out. Check that the photos listed `deleted` are ones you deleted in Immich: deleted in
+iCloud too, they are gone for good. Keep deletions off until a pass has run after Recently Deleted
+let go of the photos you deleted in iCloud: turned on earlier, deletions could send them to the
+Immich trash.
 
 ## What a pass does
 
