@@ -95,7 +95,7 @@ class ImmichClient:
         return Upload(id=answer["id"], duplicate=answer["status"] == "duplicate")
 
     def update(self, asset_ids: Sequence[str], changes: AssetChanges) -> None:
-        self._call("PUT", "/assets", json={"ids": list(asset_ids), **changes.as_json()})
+        self._call("PATCH", "/assets", json={"ids": list(asset_ids), **changes.as_json()})
 
     def find_destination(self, kind: Literal["space", "album"], name: str) -> Destination | None:
         """The space or album of that name the user is a member of, if there is exactly one."""
@@ -106,13 +106,11 @@ class ImmichClient:
                 if space["name"] == name
             ]
         else:
-            albums = {
-                str(album["id"]): Destination("album", str(album["id"]), str(album["albumName"]))
-                for shared in ("false", "true")
-                for album in self._call("GET", "/albums", params={"shared": shared})
+            found = [
+                Destination("album", str(album["id"]), str(album["albumName"]))
+                for album in self._call("GET", "/albums")  # owned, and shared with the user
                 if album["albumName"] == name
-            }
-            found = list(albums.values())
+            ]
         return found[0] if len(found) == 1 else None
 
     def publish(self, destination: Destination, asset_ids: Sequence[str]) -> dict[str, str]:
@@ -154,14 +152,17 @@ class ImmichClient:
         ones such as the videos of Live Photos, the trash included. The locked folder is out of
         reach (design R5)."""
         for visibility in (Visibility.TIMELINE, Visibility.ARCHIVE, Visibility.HIDDEN):
-            page: int | None = 1
+            search = {
+                "filter": {"visibility": {"eq": visibility.value}},
+                "size": SEARCH_PAGE,
+                "withExif": True,
+            }
+            page: dict[str, Any] | None = search
             while page is not None:
-                body = {"page": page, "size": SEARCH_PAGE, "visibility": visibility.value}
-                listed = {"withExif": True, "withDeleted": True}
-                answer = self._call("POST", "/search/metadata", json=body | listed)
-                found = answer["assets"]
+                found = self._call("POST", "/search/metadata", json=page)["assets"]
                 yield from (_asset(item, visibility) for item in found["items"])
-                page = int(found["nextPage"]) if found.get("nextPage") else None
+                following = found["nextCursor"]
+                page = search | {"cursor": following} if following else None
 
     def trash_days(self) -> int | None:
         """How long the server's trash keeps an asset; None when the trash is off."""
@@ -183,7 +184,7 @@ class ImmichClient:
 
     def link_live_video(self, still: str, video: str) -> None:
         """Make `video` the motion of the Live Photo `still`, uploaded before it."""
-        self._call("PUT", f"/assets/{still}", json={"livePhotoVideoId": video})
+        self._call("PATCH", f"/assets/{still}", json={"livePhotoVideoId": video})
 
     def stack(self, asset_ids: Sequence[str]) -> str:
         """Stack assets with the first one on top; returns the stack's id."""

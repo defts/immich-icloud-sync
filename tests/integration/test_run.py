@@ -148,7 +148,7 @@ def test_a_library_is_imported_and_the_next_run_does_nothing(
     assert "alice, personal library: nothing to do" in second.out.splitlines()
     assert len(person.assets()) == count
     person.unlock()
-    locked = person._search({"visibility": "locked"})
+    locked = person.search(visibility={"eq": "locked"})
     assert {person.asset(a)["originalFileName"] for a in locked} == {
         "IMG_0003.PNG",
         "IMG_E0003.PNG",
@@ -192,7 +192,7 @@ def test_a_run_stopped_in_the_middle_is_finished_by_the_next_without_duplicates(
     assert (finished.code, finished.err) == (0, "")
     assert len(person.assets()) == 3  # photo 1: its stack of two and its hidden video
     person.unlock()
-    assert len(person._search({"visibility": "locked"})) == 2
+    assert len(person.search(visibility={"eq": "locked"})) == 2
 
 
 SHARED = Library("shared", "SharedSync-0000")

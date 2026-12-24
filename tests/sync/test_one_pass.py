@@ -438,12 +438,12 @@ def test_a_refused_change_keeps_the_cursor_and_is_tried_again(one_pass: Pass) ->
     one_pass.run({"alice": alice})
     cursor = one_pass.state.cursor(ALICE)
     alice.put(photo(1, favorite=True))
-    one_pass.immich.routes["PUT", "/api/assets"] = httpx.Response(500, json={"message": "down"})
+    one_pass.immich.routes["PATCH", "/api/assets"] = httpx.Response(500, json={"message": "down"})
 
     [failed] = one_pass.run({"alice": alice})
 
     assert [(p.key.record, why) for p, why in failed.libraries[0].failed] == [
-        ("R0001", "Immich answered 500 to PUT /assets: down")
+        ("R0001", "Immich answered 500 to PATCH /assets: down")
     ]
     assert one_pass.state.cursor(ALICE) == cursor
 
@@ -656,7 +656,7 @@ def test_a_photo_done_at_last_counts_its_failures_from_one_again(one_pass: Pass)
     one_pass.immich.refused = set()
     one_pass.run({"alice": alice})
     alice.put(photo(1, favorite=True))
-    one_pass.immich.routes["PUT", "/api/assets"] = httpx.Response(500, json={"message": "down"})
+    one_pass.immich.routes["PATCH", "/api/assets"] = httpx.Response(500, json={"message": "down"})
 
     [account] = one_pass.run({"alice": alice})
 

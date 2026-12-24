@@ -119,24 +119,20 @@ class Person:
         return response.is_success
 
     def timeline(self) -> set[str]:
-        return self._search({"visibility": "timeline"})
+        return self.search(visibility={"eq": "timeline"})
 
     def assets(self) -> set[str]:
         """Everything the user can see without unlocking the locked folder."""
-        return self._search({})
+        return self.search()
 
     def unlock(self) -> None:
         """Set a PIN code and unlock the locked folder for this session."""
         self.server.call("POST", "/auth/pin-code", self.token, json={"pinCode": PIN})
         self.server.call("POST", "/auth/session/unlock", self.token, json={"pinCode": PIN})
 
-    def _search(self, filters: dict[str, Any]) -> set[str]:
-        found: set[str] = set()
-        page: int | None = 1
-        while page is not None:
-            answer = self.server.call(
-                "POST", "/search/metadata", self.token, json={"page": page, "size": 1000, **filters}
-            )["assets"]
-            found |= {asset["id"] for asset in answer["items"]}
-            page = int(answer["nextPage"]) if answer["nextPage"] else None
-        return found
+    def search(self, **filters: dict[str, Any]) -> set[str]:
+        """The assets out of the trash that match, a thousand at most."""
+        body = {"filter": {"trashedAt": {"eq": None}, **filters}, "size": 1000}
+        answer = self.server.call("POST", "/search/metadata", self.token, json=body)["assets"]
+        assert answer["nextCursor"] is None
+        return {asset["id"] for asset in answer["items"]}

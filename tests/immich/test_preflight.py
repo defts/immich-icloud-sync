@@ -28,7 +28,7 @@ def test_a_supported_server_with_valid_keys_is_ready() -> None:
     assert check.users["bob"].email == "bob@example.com"
 
 
-@pytest.mark.parametrize("version", [(3, 3, 9), (4, 0, 0), (2, 9, 0)])
+@pytest.mark.parametrize("version", [(2, 9, 0), (3, 3, 9), (5, 0, 0)])
 def test_an_unsupported_version_is_refused(version: tuple[int, int, int]) -> None:
     stub = server(KEYS)
     major, minor, patch = version
@@ -40,15 +40,20 @@ def test_an_unsupported_version_is_refused(version: tuple[int, int, int]) -> Non
 
     assert error.value.problems == (
         f"Immich {major}.{minor}.{patch} is not supported: "
-        "immich-icloud-sync works with Immich 3.4 and later 3.x versions",
+        "immich-icloud-sync works with Immich 3.4 to 4.x",
     )
 
 
-def test_a_later_3x_version_is_accepted() -> None:
+@pytest.mark.parametrize("version", [(3, 4, 0), (3, 9, 2), (4, 0, 0), (4, 7, 1)])
+def test_versions_from_3_4_to_4x_are_accepted(version: tuple[int, int, int]) -> None:
     stub = server(KEYS)
-    stub.routes["GET", "/api/server/version"] = httpx.Response(200, json=VERSION | {"minor": 9})
+    major, minor, patch = version
+    answer = VERSION | {"major": major, "minor": minor, "patch": patch}
+    stub.routes["GET", "/api/server/version"] = httpx.Response(200, json=answer)
 
-    assert str(check_server({"alice": stub.client("key-alice")}).version) == "3.9.2"
+    check = check_server({"alice": stub.client("key-alice")})
+
+    assert str(check.version) == f"{major}.{minor}.{patch}"
 
 
 def test_a_key_missing_permissions_is_reported() -> None:
