@@ -12,7 +12,7 @@ flowchart LR
 ## Real-iCloud checklist
 
 CI never reaches iCloud: this list is run by hand on the commit to release, with Apple accounts of
-your own, against a throwaway server (`make server SERVER=noodle`), never one that matters.
+your own, against a throwaway server (`make server SERVER=noodle-6`), never one that matters.
 
 1. A configuration with two accounts if you have them, `since = "3 weeks"`, a space as target,
    deletions in the trash.
