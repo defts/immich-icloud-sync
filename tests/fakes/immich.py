@@ -113,7 +113,7 @@ class AssetsStub(ImmichStub):
         super().__init__(
             {
                 ("POST", "/api/assets"): self._upload,
-                ("PUT", "/api/assets"): self._update,
+                ("PATCH", "/api/assets"): self._update,
                 ("POST", "/api/stacks"): self._stack,
                 ("POST", "/api/shared-spaces/space-1/assets"): self._publish,
                 ("PUT", "/api/albums/album-1/assets"): self._publish,
@@ -178,8 +178,8 @@ class AssetsStub(ImmichStub):
     def _search(self, request: httpx.Request) -> httpx.Response:
         sent = body(request)
         held = self.held.get(request.headers["x-api-key"], [])
-        items = [item for item in held if item["visibility"] == sent["visibility"]]
-        return httpx.Response(200, json={"assets": {"items": items, "nextPage": None}})
+        items = [i for i in held if i["visibility"] == sent["filter"]["visibility"]["eq"]]
+        return httpx.Response(200, json={"assets": {"items": items, "nextCursor": None}})
 
     def _stack(self, request: httpx.Request) -> httpx.Response:
         self.stacks.append(body(request)["assetIds"])

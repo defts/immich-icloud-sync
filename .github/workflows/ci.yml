@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        server: [immich, noodle]
+        server: [immich-3, immich-4, noodle-5, noodle-6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,6 +58,14 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+      # ghcr.io turns pulls away for a moment when its limit is reached, logged in or not.
+      - name: Pull the images, three tries
+        run: |
+          for wait in 0 20 60; do
+            sleep "$wait"
+            make images SERVER=${{ matrix.server }} && exit 0
+          done
+          exit 1
       - run: make integration SERVER=${{ matrix.server }}
       - if: failure()
         run: make server-logs SERVER=${{ matrix.server }}

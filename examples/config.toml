@@ -5,7 +5,7 @@
 data_dir = "/data"                  # state and iCloud sessions; default: $XDG_DATA_HOME/immich-icloud-sync
 
 [immich]
-url = "http://immich-server:2283"   # Immich 3.4 or later, or Noodle Gallery
+url = "http://immich-server:2283"   # Immich 3.4 to 4.x, or Noodle Gallery
 
 # One [[account]] per Apple account: its photos go to one Immich user.
 [[account]]

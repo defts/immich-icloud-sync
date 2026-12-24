@@ -1,11 +1,13 @@
 """One Apple account's iCloud Photos over CloudKit: the `ICloudPhotos` port."""
 
 from collections.abc import Iterable
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
 from immich_icloud_sync.icloud.cloudkit import (
     LISTS,
+    PAGE,
     RECENTLY_DELETED,
     CloudKit,
     CloudKitError,
@@ -42,6 +44,10 @@ class CloudKitPhotos:
         self._cloudkit = cloudkit
         self._zones: dict[Library, Zone] = {}
         self._downloads: dict[tuple[PhotoKey, Role], Download] = {}
+        self._read_at: dict[tuple[PhotoKey, Role], int] = {}  # the renewal a URL comes from
+        self._renewals = 0
+        self._fetched: set[tuple[PhotoKey, Role]] = set()
+        self._turn: dict[PhotoKey, tuple[datetime, str]] = {}  # the order photos are imported in
         self._contributor: str | None = None
 
     def libraries(self) -> list[Library]:
@@ -67,17 +73,18 @@ class CloudKitPhotos:
             raise _unavailable(error, library) from error
 
     def download(self, photo: Photo, role: Role, into: Path) -> None:
-        resource = photo.resource(role)
-        source = self._downloads[photo.key, role]
+        resource, file = photo.resource(role), (photo.key, role)
         try:
             try:
-                self._fetch(source.url, resource, into)
-            except CloudKitError:  # download URLs expire within hours: ask for a fresh one
-                self._fetch(self._fresh(photo.key, role, source), resource, into)
+                self._fetch(self._downloads[file].url, resource, into)
+            except CloudKitError:  # download URLs expire within hours (F22): renew them
+                self._renew(file)
+                self._fetch(self._downloads[file].url, resource, into)
         except SessionExpired as error:
             raise _unavailable(error, photo.key.library) from error
         except CloudKitError as error:
             raise DownloadFailed(f"{resource.filename}: {error}") from error
+        self._fetched.add(file)
 
     def _read(self, library: Library, cursor: str | None) -> Changes:
         zone = self._zone(library)
@@ -141,8 +148,10 @@ class CloudKitPhotos:
                 unreadable.append(str(error))
                 continue
             photos.append(decoded.photo)
+            self._turn[decoded.photo.key] = (decoded.photo.taken_at, name)
             for role, download in decoded.downloads.items():
                 self._downloads[decoded.photo.key, role] = download
+                self._read_at[decoded.photo.key, role] = self._renewals
         return Changes(tuple(photos), cursor, tuple(unreadable), tuple(deleted))
 
     def _fetch(self, url: str, resource: Resource, into: Path) -> None:
@@ -154,15 +163,36 @@ class CloudKitPhotos:
         if (running.size, running.value()) != (resource.size, resource.fingerprint):
             raise DownloadFailed(f"{resource.filename}: not the file iCloud describes")
 
-    def _fresh(self, key: PhotoKey, role: Role, source: Download) -> str:
-        """A new download URL for a file, read again from its record."""
-        found = self._cloudkit.lookup(self._zones[key.library], [source.record])
-        token = found[0]["fields"].get(f"{source.field}Res", {}).get("value", {}) if found else {}
-        url = token.get("downloadURL")
-        if not isinstance(url, str):
+    def _renew(self, failed: tuple[PhotoKey, Role]) -> None:
+        """New download URLs for the file that failed and for the files of its library due after
+        it, photos being imported newest first: those whose URL was read with it or before have
+        expired too (F22). One lookup of 200 records, rather than one per file; renewing files
+        further on would be wasted, their URLs expiring again before their turn."""
+        library, read_at, turn = failed[0].library, self._read_at[failed], self._turn[failed[0]]
+        due = sorted(
+            (
+                file
+                for file in self._downloads
+                if file[0].library == library
+                and file not in self._fetched
+                and self._read_at[file] <= read_at
+                and self._turn[file[0]] <= turn
+            ),
+            key=lambda file: self._turn[file[0]],
+            reverse=True,
+        )
+        self._renewals += 1
+        names = list(dict.fromkeys(self._downloads[file].record for file in due))[:PAGE]
+        found = {r["recordName"]: r for r in self._cloudkit.lookup(self._zones[library], names)}
+        for file in due:
+            source = self._downloads[file]
+            fields = found.get(source.record, {}).get("fields", {})
+            url = fields.get(f"{source.field}Res", {}).get("value", {}).get("downloadURL")
+            if isinstance(url, str):
+                self._downloads[file] = Download(source.record, source.field, url)
+                self._read_at[file] = self._renewals
+        if self._read_at[failed] != self._renewals:
             raise CloudKitError("its record is gone")
-        self._downloads[key, role] = Download(source.record, source.field, url)
-        return url
 
 
 def _unavailable(error: CloudKitError, what: object) -> ICloudUnavailable:

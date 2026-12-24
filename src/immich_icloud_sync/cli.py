@@ -359,7 +359,7 @@ def _reconcile(config: Config, context: Context, *, adopt: bool) -> int:
             options,
             tell=partial(_say, context),
         )
-        result = compare(photos, clients)
+        result = compare(photos, clients, state)
         target = config.shared_library.target
         published = str(target) if target.kind != "none" else None
         adopted = adopt_found(result, state, target=published, now=context.now) if adopt else 0

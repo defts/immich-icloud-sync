@@ -7,7 +7,7 @@ from immich_icloud_sync.icloud.model import Library, Role
 from immich_icloud_sync.rules.deletions import Kept, Restore, Trash
 from immich_icloud_sync.rules.flags import FlagChange
 from immich_icloud_sync.rules.imports import Action, PlannedImport, plan_imports
-from immich_icloud_sync.rules.reconcile import Found, Missing, Reconciliation
+from immich_icloud_sync.rules.reconcile import Found, Gone, Missing, Reconciliation
 from immich_icloud_sync.state.records import ImportState
 from immich_icloud_sync.sync.render import (
     files,
@@ -254,6 +254,7 @@ def test_a_reconciliation_lists_what_a_pass_would_import_and_counts_what_it_leav
         found=(Found(shared, "bob", {Role.ORIGINAL: "a1"}, trashed=True),),
         missing=(Missing(photo(3), "alice"), Missing(hidden, None, "hidden")),
         extra={"alice": 3, "bob": 1},
+        gone=(),
     )
 
     assert render_reconciliation(result).splitlines() == [
@@ -265,4 +266,20 @@ def test_a_reconciliation_lists_what_a_pass_would_import_and_counts_what_it_leav
         "  trashed   2026-11-28 18:02  IMG_0002.HEIC  in Immich's trash  stays there once adopted",
         "",
         "In Immich without a photo in iCloud: alice 3, bob 1",
+    ]
+
+
+def test_a_reconciliation_lists_the_photos_deleted_in_immich_and_counts_the_locked_ones() -> None:
+    deleted, locked = photo(2), photo(1, hidden=True)
+    result = Reconciliation(
+        found=(Found(photo(3), "alice", {Role.ORIGINAL: "a3"}),),
+        missing=(),
+        extra={},
+        gone=(Gone(deleted, locked=False), Gone(locked, locked=True)),
+    )
+
+    assert render_reconciliation(result).splitlines() == [
+        "alice, personal library: 3 in iCloud, 1 in Immich, 1 deleted in Immich, "
+        "1 in the locked folder, 0 missing",
+        "  deleted   2026-11-28 18:02  IMG_0002.HEIC  from Immich  a pass leaves it out",
     ]

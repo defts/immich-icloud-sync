@@ -37,7 +37,7 @@ again.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `url` | required | The server, without `/api`. Immich 3.4 or later, or Noodle Gallery. |
+| `url` | required | The server, without `/api`. Immich 3.4 to 4.x, or Noodle Gallery 5.11 to 6.x, built on them. |
 
 ## `[[account]]`, one per Apple account
 

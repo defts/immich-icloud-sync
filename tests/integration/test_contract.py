@@ -50,7 +50,6 @@ def test_the_server_is_ready_for_a_key_with_the_required_permissions(
 ) -> None:
     check = check_server({"alice": client})
 
-    assert check.version.major == 3
     assert check.users["alice"].email == person.email
 
 
@@ -212,8 +211,9 @@ def test_a_locked_asset_is_out_of_reach_of_the_api_key(
 
 
 def test_every_asset_the_key_reaches_is_listed_with_its_size(
-    server: Server, person: Person, tmp_path: Path
+    server: Server, person: Person, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr("immich_icloud_sync.immich.client.SEARCH_PAGE", 1)  # of one date: ties
     key = person.api_key(REQUIRED_PERMISSIONS | READING_PERMISSIONS | DELETION_PERMISSIONS)
     with ImmichClient(server.url, key) as c:
         motion_file, still_file = video(tmp_path, "IMG_0001.MOV"), image(tmp_path, "IMG_0001.PNG")
@@ -236,6 +236,27 @@ def test_every_asset_the_key_reaches_is_listed_with_its_size(
     assert assets[motion.id].visibility is Visibility.HIDDEN
     assert assets[archived.id].visibility is Visibility.ARCHIVE
     assert [asset.id for asset in assets.values() if asset.trashed] == [trashed.id]
+
+
+def test_the_photos_a_partner_shares_are_the_partners(
+    server: Server, person: Person, tmp_path: Path
+) -> None:
+    partner = server.new_user()
+    reading = REQUIRED_PERMISSIONS | READING_PERMISSIONS
+    with (
+        ImmichClient(server.url, person.api_key(reading)) as mine,
+        ImmichClient(server.url, partner.api_key(reading)) as theirs,
+    ):
+        own = upload(mine, image(tmp_path, "IMG_0001.PNG")).id
+        shared = upload(theirs, image(tmp_path, "IMG_0002.PNG")).id
+        server.call("POST", "/partners", partner.token, json={"sharedWithId": person.id()})
+        shown = {"inTimeline": True}
+        server.call("PUT", f"/partners/{partner.id()}", person.token, json=shown)
+
+        assert person.timeline() == {own, shared}
+        assert [asset.id for asset in mine.assets()] == [own]
+        with pytest.raises(ImmichRefused):
+            mine.update([shared], AssetChanges(favorite=True))
 
 
 ALBUM_SHARING = REQUIRED_PERMISSIONS | TARGET_PERMISSIONS["album"]

@@ -17,9 +17,9 @@ Needs [uv](https://docs.astral.sh/uv/), GNU Make, and Docker for the integration
 ```sh
 uv sync
 make                              # lint, types, unit tests with full coverage
-make integration SERVER=immich    # contract and pass tests against a throwaway server
-make integration SERVER=noodle    # the same against Noodle Gallery
-make server-down SERVER=immich    # remove a throwaway server
+make integration SERVER=immich-4  # contract and pass tests against a throwaway server
+make integration SERVER=noodle-6  # the same against Noodle Gallery; immich-3 and noodle-5 too
+make server-down SERVER=immich-4  # remove a throwaway server
 ```
 
 The integration tests create users with a fixed password on the server they are given: never point
