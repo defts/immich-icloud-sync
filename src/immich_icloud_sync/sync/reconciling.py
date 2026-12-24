@@ -4,13 +4,14 @@ It tells which photos Immich holds, in which account, and which it lacks. Adopti
 records those photos as imported, so that passes follow them from there without a copy.
 """
 
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 
 from immich_icloud_sync.icloud.model import PhotoKey
 from immich_icloud_sync.immich.client import ImmichClient
 from immich_icloud_sync.rules.imports import PlannedImport, Skipped
 from immich_icloud_sync.rules.reconcile import Reconciliation, reconcile
+from immich_icloud_sync.state.records import ImportState
 from immich_icloud_sync.state.store import StateStore
 
 
@@ -34,10 +35,11 @@ def adopt(
 ) -> int:
     """Record the photos found as imported, in the account that holds them; how many there are.
 
-    A photo the state knows already is left as it is. A file Immich lacks is added by the next
-    pass. A Shared Library photo counts as published, so that one taken out of the target stays
-    out. No flag counts as applied: the next pass applies Photos' favourites, adding them and
-    never removing one Immich has, and locks the photos hidden in Photos.
+    A photo the state knows already is left as it is, unless its very files are in another account
+    than the state says: a partner's, which earlier versions could mix up. A file Immich lacks is
+    added by the next pass. A Shared Library photo counts as published, so that one taken out of
+    the target stays out. No flag counts as applied: the next pass applies Photos' favourites,
+    adding them and never removing one Immich has, and locks the photos hidden in Photos.
     """
     known = state.all_imports()
     with state.batch():  # tens of thousands of photos: one write to disk, not one each
@@ -47,7 +49,7 @@ def adopt(
 def _adopt(
     result: Reconciliation,
     state: StateStore,
-    known: Collection[PhotoKey],
+    known: Mapping[PhotoKey, ImportState],
     *,
     target: str | None,
     now: Callable[[], datetime],
@@ -56,6 +58,10 @@ def _adopt(
     for found in result.found:
         photo = found.photo
         if photo.key in known:
+            recorded = known[photo.key]
+            if recorded.files == found.files and recorded.owner != found.owner:
+                state.change_owner(photo.key, found.owner)
+                adopted += 1
             continue
         state.start_import(
             photo.key,
