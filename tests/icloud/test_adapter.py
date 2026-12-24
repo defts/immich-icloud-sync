@@ -273,6 +273,89 @@ def test_an_expired_url_is_asked_for_again(tmp_path: Path) -> None:
     assert transport.requests[-1][0] == "/records/lookup"
 
 
+def expire_every_url(transport: FakeTransport) -> None:
+    """Give every file a new URL, as iCloud does when the ones read before expire (F22)."""
+    for record in transport.records.values():
+        for entry in record["fields"].values():
+            if entry["type"] == "ASSETID" and entry["value"]["downloadURL"] in transport.files:
+                url = entry["value"]["downloadURL"]
+                fresh = url.replace("/B/", "/B/fresh-")
+                transport.files[fresh] = transport.files.pop(url)
+                entry["value"]["downloadURL"] = fresh
+
+
+def lookups(transport: FakeTransport) -> list[set[str]]:
+    return [
+        {entry["recordName"] for entry in body["records"]}
+        for path, body in transport.requests
+        if path == "/records/lookup"
+    ]
+
+
+def in_import_order(icloud: CloudKitPhotos) -> list[Photo]:
+    """The photos of the library, newest first, as a pass imports them."""
+    photos = icloud.changes(ALICE, None).photos
+    return sorted(photos, key=lambda photo: (photo.taken_at, photo.key.record), reverse=True)
+
+
+def test_an_expired_url_renews_the_files_due_after_it_in_one_lookup(tmp_path: Path) -> None:
+    transport = personal_library()
+    icloud = adapter(transport)
+    photos = in_import_order(icloud)
+    before = len(lookups(transport))
+    expire_every_url(transport)
+
+    icloud.download(photos[2], Role.ORIGINAL, tmp_path / "first")
+    icloud.download(photos[3], Role.ORIGINAL, tmp_path / "second")
+
+    assert (tmp_path / "second").stat().st_size == photos[3].resource(Role.ORIGINAL).size
+    assert len(lookups(transport)) == before + 1
+
+
+def test_a_file_due_before_the_expired_one_is_not_renewed(tmp_path: Path) -> None:
+    transport = personal_library()
+    icloud = adapter(transport)
+    photos = in_import_order(icloud)
+    _, master = one("photo")
+    expire_every_url(transport)
+
+    icloud.download(photos[-1], Role.ORIGINAL, tmp_path / "file")
+
+    assert lookups(transport)[-1] == {master["recordName"]}
+
+
+def test_renewing_asks_for_one_page_of_records(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("immich_icloud_sync.icloud.adapter.PAGE", 1)
+    transport = personal_library()
+    icloud = adapter(transport)
+    photos = in_import_order(icloud)
+    before = len(lookups(transport))
+    expire_every_url(transport)
+
+    icloud.download(photos[2], Role.ORIGINAL, tmp_path / "first")
+    icloud.download(photos[3], Role.ORIGINAL, tmp_path / "second")
+
+    assert len(lookups(transport)) == before + 2
+    assert all(len(names) == 1 for names in lookups(transport)[before:])
+
+
+def test_a_file_already_downloaded_is_not_renewed(tmp_path: Path) -> None:
+    transport = personal_library()
+    icloud = adapter(transport)
+    photos = {photo.key.record: photo for photo in icloud.changes(ALICE, None).photos}
+    asset, master = one("photo")
+    other_asset, other_master = one("located")
+    icloud.download(photos[asset["recordName"]], Role.ORIGINAL, tmp_path / "first")
+    expire_every_url(transport)
+
+    icloud.download(photos[other_asset["recordName"]], Role.ORIGINAL, tmp_path / "second")
+
+    assert master["recordName"] not in lookups(transport)[-1]
+    assert other_master["recordName"] in lookups(transport)[-1]
+
+
 def test_a_file_that_is_not_the_one_icloud_describes_is_refused(tmp_path: Path) -> None:
     transport = personal_library()
     icloud, photo = read(transport, "photo")
