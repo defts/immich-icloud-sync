@@ -135,7 +135,7 @@ def decode(asset: Record, master: Record, library: Library) -> Decoded:
             place=_place(asset),
             camera=_camera(master),
             video=_value(master, "itemType") in VIDEOS,
-            contributor=_contributor(asset),
+            contributors=_contributors(asset),
         )
     except (ValueError, TypeError, binascii.Error, plistlib.InvalidFileException) as error:
         raise UnreadableRecord(f"{name}: {error}") from error
@@ -210,13 +210,11 @@ def _camera(master: Record) -> Camera | None:
     return Camera(make, model or None) if make else None
 
 
-def _contributor(asset: Record) -> str | None:
-    """Who put a Shared Library photo there; None in a personal library, or when it is unclear."""
+def _contributors(asset: Record) -> tuple[str, ...]:
+    """Who put a Shared Library photo there, in Apple's order; none in a personal library."""
     references = _value(asset, "contributors") or []
-    if len(references) != 1 or not isinstance(references[0], Mapping):
-        return None
-    name = references[0].get("recordName")
-    return name if isinstance(name, str) else None
+    names = (ref.get("recordName") for ref in references if isinstance(ref, Mapping))
+    return tuple(dict.fromkeys(name for name in names if isinstance(name, str) and name))
 
 
 def _text(record: Record, field: str) -> str | None:

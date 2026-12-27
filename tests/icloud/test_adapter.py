@@ -76,7 +76,7 @@ def test_the_shared_library_of_a_member_is_read_in_the_shared_database() -> None
     changes = icloud.changes(shared, None)
 
     assert icloud.libraries() == [ALICE, shared]
-    assert [photo.contributor for photo in changes.photos] == [MEMBER]
+    assert [photo.contributors for photo in changes.photos] == [(MEMBER,)]
     assert changes.cursor == "token-q"
     assert transport.databases[-1] == "shared"
 

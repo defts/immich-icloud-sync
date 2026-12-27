@@ -86,7 +86,7 @@ class Photo:
     place: Place | None = None  # as Photos shows it, corrections included
     camera: Camera | None = None  # as its file says
     video: bool = False  # its original is a video
-    contributor: str | None = None  # who put it in the Shared Library, as an iCloud user id
+    contributors: tuple[str, ...] = ()  # who put it in the Shared Library, as iCloud user ids
 
     def __post_init__(self) -> None:
         if self.taken_at.utcoffset() is None:

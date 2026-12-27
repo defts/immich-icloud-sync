@@ -104,9 +104,16 @@ the next pass, and given up after three.
 
 ## `[[owner_rule]]`, any number
 
-A Shared Library photo belongs to whoever put it in the library. A rule gives the photos of a
-camera to an account instead, for a camera whose photos one person always imports. Rules are
-tried in order; the first that matches decides.
+A Shared Library photo belongs to whoever put it in the library. When several people did, as when
+Photos merged their copies, it goes to the first of them, in iCloud's order, who has an account
+here. That is a fixed rule, not a guess at who took the photo:
+
+- Merged photos mostly go to the creator of the Shared Library, whom iCloud usually lists first.
+- The owner is set once, at import: a merge does not change it later. A photo merged before its
+  import may go to someone other than the person who shared it.
+
+A rule gives the photos of a camera to an account instead, for a camera whose photos one person
+always imports. Rules are tried in order; the first that matches decides.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
