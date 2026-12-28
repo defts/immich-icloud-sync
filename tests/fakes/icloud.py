@@ -108,6 +108,7 @@ def photo(
     caption: str | None = None,
     place: Place | None = None,
     contributor: str | None = None,
+    contributors: tuple[str, ...] = (),
     camera: Camera | None = None,
     video: bool = False,
 ) -> Photo:
@@ -131,7 +132,7 @@ def photo(
         hidden=hidden,
         caption=caption,
         place=place,
-        contributor=contributor,
+        contributors=(contributor,) if contributor else contributors,
         camera=camera,
         video=video,
     )

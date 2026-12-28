@@ -88,17 +88,19 @@ def test_a_title_stands_in_for_a_missing_or_empty_description() -> None:
 
 
 def test_a_shared_photo_says_who_contributed_it() -> None:
-    assert photo_of("shared_by_creator").contributor == CREATOR
-    assert photo_of("shared_by_member").contributor == MEMBER
-    assert photo_of("photo").contributor is None
+    assert photo_of("shared_by_creator").contributors == (CREATOR,)
+    assert photo_of("shared_by_member").contributors == (MEMBER,)
+    assert photo_of("photo").contributors == ()
 
 
-def test_a_photo_with_several_contributors_has_none_decided() -> None:
+def test_a_photo_with_several_contributors_keeps_them_in_order() -> None:
     asset, master = one("shared_by_member")
     references = asset["fields"]["contributors"]["value"]
     references.append(dict(references[0], recordName=CREATOR))
+    references.append(dict(references[0], recordName=MEMBER))
+    references.extend(["not a reference", {}, {"recordName": 123}, {"recordName": ""}])
 
-    assert decode(asset, master, SHARED).photo.contributor is None
+    assert decode(asset, master, SHARED).photo.contributors == (MEMBER, CREATOR)
 
 
 def test_the_camera_comes_from_the_file() -> None:

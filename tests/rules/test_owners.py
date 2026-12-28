@@ -26,6 +26,30 @@ def test_a_shared_photo_belongs_to_its_contributor() -> None:
     assert owners().of(photo(1, library=SHARED, contributor="_bob")) == "bob"
 
 
+def test_a_photo_several_people_shared_goes_to_the_first_of_them_with_an_account() -> None:
+    decided = owners().of(photo(1, library=SHARED, contributors=("_carol", "_bob", "_alice")))
+
+    assert decided == "bob"
+
+
+def test_a_photo_several_people_without_an_account_shared_is_skipped_as_theirs() -> None:
+    decided = owners().of(photo(1, library=SHARED, contributors=("_carol", "_dave")))
+
+    assert decided == NoOwner("put in the Shared Library by people without an account here")
+
+
+def test_a_photo_several_people_shared_waits_while_an_earlier_one_may_be_an_account() -> None:
+    decided = owners(complete=False).of(photo(1, library=SHARED, contributors=("_carol", "_bob")))
+
+    assert decided == NoOwner("its contributor is not known yet", retry=True)
+
+
+def test_a_known_first_contributor_decides_even_while_an_account_is_unknown() -> None:
+    decided = owners(complete=False).of(photo(1, library=SHARED, contributors=("_bob", "_carol")))
+
+    assert decided == "bob"
+
+
 def test_a_camera_rule_comes_before_the_contributor() -> None:
     assert owners().of(photo(1, library=SHARED, contributor="_alice", camera=CANON)) == "bob"
 

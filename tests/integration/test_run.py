@@ -85,7 +85,7 @@ class MediaICloud(FakeICloud):
             hidden=spec.hidden,
             caption=spec.caption,
             place=spec.place,
-            contributor=spec.contributor,
+            contributors=(spec.contributor,) if spec.contributor else (),
         )
 
 

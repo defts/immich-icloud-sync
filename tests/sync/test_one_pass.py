@@ -338,6 +338,21 @@ def test_photos_of_an_unknown_contributor_wait_for_every_account_to_be_known(
     assert one_pass.state.cursor(SHARED) is None
 
 
+def test_the_owner_of_a_photo_several_people_shared_does_not_depend_on_who_is_read_first(
+    one_pass: Pass,
+) -> None:
+    shared = photo(1, library=SHARED, contributors=("_bob", "_alice"))
+    before = members(shared)
+    del before["bob"]  # never signed in: its id is not known
+
+    one_pass.run(before, configured=("bob",))
+    waited = one_pass.keys()
+    one_pass.run(members(shared))
+
+    assert waited == []
+    assert one_pass.keys() == ["key-bob"]
+
+
 def test_an_account_seen_before_keeps_its_photos_while_its_session_is_expired(
     one_pass: Pass,
 ) -> None:
